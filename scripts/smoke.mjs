@@ -1,6 +1,8 @@
 // Run with an isolated n8n home and an in-memory demo ledger. Never start the Gmail workflow.
 import {spawn} from 'node:child_process';
-import {mkdtempSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {samples} from '../src/policy.mjs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {once} from 'node:events';
@@ -54,3 +56,38 @@ try {
   }
   console.log('Verified recovery from one HTTP 503, then a full replay.');
 } finally {service.close(); db.db.close();}
+
+// Exercise the preview's real graph with a fictional Gmail read and temporary transport credential.
+// The run uses a copy with a separate ID and never executes an actual Gmail node.
+const fixture=JSON.parse(readFileSync('exports/04-gmail-preview.json','utf8'));
+fixture.id='RelayPreviewTest';
+fixture.name='Relay preview test with fictional messages';
+const source=fixture.nodes.find(n=>n.type==='n8n-nodes-base.gmail');
+const batch=[...samples,samples[0]].map((m,i)=>({json:{id:'abcde000'+(i%9),Subject:m.subject,snippet:m.text}}));
+Object.assign(source,{type:'n8n-nodes-base.code',typeVersion:2,parameters:{jsCode:'return '+JSON.stringify(batch)+';'}});
+assert.ok(fixture.nodes.every(n=>!n.type.toLowerCase().includes('gmail')));
+const token=randomUUID();
+for(const n of fixture.nodes.filter(n=>n.type==='n8n-nodes-base.httpRequest')){
+  assert.match(n.parameters.url,/^http:\/\/127\.0\.0\.1:4393\/preview\/(claim|commit)$/);
+  delete n.parameters.authentication;
+  delete n.parameters.genericAuthType;
+  Object.assign(n.parameters,{sendHeaders:true,headerParameters:{parameters:[{name:'X-Relay-Key',value:token}]}});
+}
+const testPath=join(dir,'preview-simulation.json');
+writeFileSync(testPath,JSON.stringify(fixture));
+const preview=new Ledger(':memory:',null,true);
+const previewService=createService(preview,token);
+previewService.listen(4393,'127.0.0.1');
+await once(previewService,'listening');
+try {
+  await run('import:workflow','--input='+testPath);
+  await run('execute','--id='+fixture.id);
+  const {jobs,events}=preview.snapshot();
+  assert.equal(jobs.length,9);
+  assert.equal(jobs.filter(j=>j.status==='review').length,4);
+  assert.equal(jobs.filter(j=>j.status==='labeled').length,5);
+  assert.equal(events.filter(e=>e.kind==='Skipped').length,1);
+  assert.equal(jobs.find(j=>j.id==='abcde0002').flag,'Possible prompt injection');
+  assert.equal(jobs.find(j=>j.id==='abcde0001').text,samples[1].text);
+  console.log('Preview simulation passed with nine fictional messages and one replay. No Google connection.');
+} finally {previewService.close();preview.db.close();}

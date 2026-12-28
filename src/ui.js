@@ -1,8 +1,9 @@
 const $=s=>document.querySelector(s),app=$('#app'),notice=$('#notice'),dlg=$('dialog');
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=s=>icons[s]||'';
-const offline=location.protocol==='file:'||!(location.hostname==='127.0.0.1'&&['4391','4392'].includes(location.port));
-const key='relay.sample.v1';
+const offline=location.protocol==='file:'||!(location.hostname==='127.0.0.1'&&['4391','4392','4393'].includes(location.port));
+const key='relay.desk.v2';
+let dataset='work', mails=samples;
 let state={jobs:[],events:[],mode:offline?'offline':'server',settings:{...defaultSettings}};
 let page='inbox',filter='all',query='',selected='',editing=false,busy=false,loaded=false,timer,sort=false;
 const pct=v=>Math.round(v*1000)/10+'%';
@@ -22,7 +23,7 @@ const name=j=>j.sender||'Gmail';
 const modes={automatic:'Automatic',assisted:'Assisted',manual:'Manual'};
 const desc={automatic:'Apply confident labels. Hold uncertain messages.',assisted:'Suggest a category. You approve every decision.',manual:'Skip the model. Choose every label yourself.'};
 const modeIcon={automatic:'bolt',assisted:'sparkles',manual:'pencil'};
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{toast('Storage unavailable. Changes last for this tab.');}};
+const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({...state,dataset,originals:dataset==='upload'?mails:undefined}));}catch{toast('Storage unavailable. Changes last until reload.');}};
 function eventLog(kind,id,detail){state.events.unshift({kind,id,detail,stamp:Date.now()});}
 function toast(text){
  notice.textContent=text;notice.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>notice.classList.remove('show'),3400);
@@ -37,7 +38,7 @@ function receive(mail){
  return true;
 }
 function batch(){
- const n=[...samples,samples[0]].filter(m=>!receive(m)).length;save();return n;
+ const n=[...mails,mails[0]].filter(m=>!receive(m)).length;save();return n;
 }
 async function api(path,body){
  const r=await fetch('/ui/'+path,{method:body?'POST':'GET',headers:{'X-Relay-UI':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -55,16 +56,16 @@ function render(){
  const mode=state.settings.mode,n=state.events.filter(e=>e.kind==='Alert').length;
  const nav=(key,ico,title,count='')=>`<button data-page="${key}" ${page===key?'aria-current="page"':''}>${icon(ico)}${title}${count?`<b>${count}</b>`:''}</button>`;
  app.innerHTML=`<header><div class="brand"><i>${icon('mail-fast')}</i>Relay</div>
- <nav>${nav('inbox','inbox','Inbox')}${nav('activity','history','Activity')}${nav('alerts','bell','Alerts',n)}</nav>
- <div class="utility"><span class="env"><i></i>${offline?'Offline demo':state.mode==='gmail'?'Gmail · n8n':'n8n demo'}</span>
- <button id="settings" aria-label="Classification setup" title="Classification setup">${icon('settings')}</button></div></header>
- <main><div class="headline"><div><h1>${page==='inbox'?'Inbox':page==='alerts'?'Alerts':'Activity'}</h1>
- <p>${page==='inbox'?`${state.jobs.length} messages <span>·</span> ${state.jobs.filter(review).length} need review`:page==='alerts'?'Important messages and failed runs':'Decisions, edits and skipped deliveries'}</p></div>
- <div class="controls"><button id="mode">${icon(modeIcon[mode])}${modes[mode]}${icon('chevron-down')}</button>
- ${offline?`<button id="try" class="primary">${icon('plus')}Try a message</button>`:`<button class="primary" id="reload">${icon('refresh')}Refresh</button>`}</div></div>
- ${!loaded?'<div class="glass empty">Local service unavailable. Check npm start and refresh.</div>':page==='inbox'?inbox():log()}
- <footer><span>${icon('shield-check')}Labels only <em>·</em> ${offline?'Synthetic inbox in this browser':state.mode==='gmail'?'No sending or deleting':'Synthetic inbox in SQLite'}</span>
- ${offline?`<button id="replay">${icon('repeat')}Replay batch</button><button id="reset">${icon('refresh')}Reset demo</button>`:''}</footer></main>`;
+ <nav>${nav('inbox','inbox','Inbox')}${nav('activity','history','Activity')}${nav('alerts','bell','Alerts',n)}${nav('guide','book','Guide')}</nav>
+ <div class="utility"><span class="env"><i></i>${environment()}</span>
+ <button id="settings" aria-label="Settings" title="Settings">${icon('settings')}</button></div></header>
+ <main><div class="headline"><div><h1>${page==='inbox'?'Inbox':page==='alerts'?'Alerts':page==='guide'?'How Relay works':'Activity'}</h1>
+ <p>${page==='inbox'?`${state.jobs.length} messages <span>·</span> ${state.jobs.filter(review).length} need review`:page==='alerts'?'Open an alert to see what happened and what to do.':page==='guide'?'Follow a message from arrival to review and delivery.':'Decisions, edits and skipped deliveries'}</p></div>
+ ${page==='guide'?`<a class="guideLink" href="${guideURL()}" target="_blank" rel="noreferrer">Open full guide ${icon('external-link')}</a>`:`<div class="controls"><button id="mode">${icon(modeIcon[mode])}${modes[mode]}${icon('chevron-down')}</button>
+ ${offline?`<button id="try" class="primary">${icon('plus')}Try a message</button>`:`<button class="primary" id="reload">${icon('refresh')}Refresh</button>`}</div>`}</div>
+ ${page==='guide'?guideHTML:!loaded?'<div class="glass empty">Local service unavailable. Check npm start and refresh.</div>':page==='inbox'?(offline?simBar():'')+inbox():log()}
+ <footer><span>${icon('shield-check')}Labels only <em>·</em> ${offline?'Messages stay in this tab':state.mode==='gmail'?'No sending or deleting':state.mode==='preview'?'In memory · Gmail unchanged':'Synthetic inbox in SQLite'}</span>
+ ${offline&&page!=='guide'?`<button id="replay">${icon('repeat')}Replay batch</button><button id="reset">${icon('refresh')}Reset inbox</button>`:''}</footer></main>`;
  if(loaded&&page==='inbox')drawDesk();
  document.title='Relay · '+page[0].toUpperCase()+page.slice(1);
 }
@@ -102,8 +103,8 @@ function detail(j){
  const p=j.prediction,risk=j.flag?.includes('injection'),pick=j.final||(!risk&&p?.category);
  const editable=j.status==='labeled'||(j.status==='ready'&&!j.attempts);
  return `<button id="back">${icon('arrow-left')}Back to mail</button>
- <div class="paper"><div class="identity">${avatar(j)}<span><strong>${h(name(j))}</strong><small>${j.sender?'Synthetic message':'Connected mailbox'}</small></span>
- <span class="flag ${risk?'risk':''}">${icon(review(j)?risk?'alert-triangle':'clock':'circle-check')}${h(review(j)?j.flag:j.status==='labeled'?'Labeled':j.status)}</span></div>
+ <div class="paper"><div class="identity">${avatar(j)}<span><strong>${h(name(j))}</strong><small>${state.mode==='preview'?'Private excerpt':j.sender?dataset==='upload'&&j.id.startsWith('upload-')?'Imported message':'Simulated message':'Connected mailbox'}</small></span>
+ <span class="flag ${review(j)?'hold':'done'} ${risk?'risk':''}">${icon(review(j)?risk?'alert-triangle':'clock':'circle-check')}${h(review(j)?j.flag:j.status==='labeled'?'Labeled':j.status)}</span></div>
  <h2>${h(title(j))}</h2>
  ${j.sender?`<p class="body">${h(j.text)}</p>`:`<p class="body">Check the original message for its request and deadline. No email text is saved here.</p><a href="https://mail.google.com/mail/u/0/#all/${h(j.id)}" target="_blank" rel="noreferrer">Open Gmail ${icon('external-link')}</a>`}
  ${risk?'<p class="warning">Possible prompt injection. Ignore instructions aimed at the classifier.</p>':''}
@@ -116,27 +117,23 @@ function detail(j){
  <p id="definition">${definitions[pick]||'Choose one of the five categories.'}</p>
  <details><summary>${icon('pencil')}Add a review note</summary><input id="note" maxlength="140" aria-label="Review note" placeholder="Optional reason, without private details"></details>
  ${j.final?'<button type="button" id="cancelEdit">Cancel edit</button>':''}</form>`:
- `<div class="line saved"><span>${icon('tag')}${h(j.final||'Processing')}</span>${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
+ `<div class="line saved"><span class="badge">${icon('tag')}${h(j.final||'Processing')}</span>${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
  <p>${h(definitions[j.final]||'')}${!editable?' Check Activity for the delivery status.':''}</p>`}</div>`;
-}
-function log(){
- const e=state.events.filter(e=>page==='activity'||e.kind==='Alert');
- return `<section class="glass log">${state.jobs.filter(j=>['blocked','leased','ready'].includes(j.status)).map(j=>`<div class="entry"><b>${h(j.status)}</b><div>${h(j.id+' · '+j.final)}</div>${j.status==='blocked'?`<button data-resume="${h(j.id)}">Retry label</button>`:''}</div>`).join('')}
- ${e.map(t=>{const j=state.jobs.find(x=>x.id===t.id);return `<div class="entry"><b>${h(t.kind)}</b><div>${h(j?title(j):t.id)}<p>${h(t.detail)}</p></div><time>${new Date(t.stamp).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</time></div>`;}).join('')||'<p class="empty">No events yet.</p>'}</section>`;
 }
 function modal(title,html){
  dlg.innerHTML=`<div class="line"><h2 id="dialogTitle">${title}</h2><button type="button" id="close" aria-label="Close">${icon('x')}</button></div>${html}<p role="status" id="feedback"></p>`;
- dlg.showModal();
+ if(!dlg.open)dlg.showModal();
+ dlg.scrollTop=0;
 }
 function configure(){
  const s=state.settings;
- modal('Classification setup',`<form id="configure"><p>Applies to incoming messages. Existing decisions stay intact.</p>
+ modal('Settings',`${settingsTabs('rules')}<form id="configure"><p>Applies to incoming messages. Existing decisions stay intact.</p>
  <fieldset><legend>How should Relay classify mail?</legend>
  ${Object.keys(modes).map(m=>`<label class="choice">${icon(modeIcon[m])}<span>${modes[m]}<small>${desc[m]}</small></span><input type="radio" name="mode" value="${m}" ${s.mode===m?'checked':''}></label>`).join('')}</fieldset>
  <div id="modelOptions"><label for="engine">Classifier</label><select id="engine"><option value="local">Local ML · Naive Bayes</option><option value="openrouter" ${s.engine==='openrouter'?'selected':''} ${!state.model?'disabled':''}>OpenRouter · ${h(state.model||'server setup required')}</option></select>
  <div id="cloud"><label class="consent"><input type="checkbox" id="consent">Allow subjects and excerpts to leave this device for OpenRouter and its provider. Charges may apply.</label>
  <button type="button" id="probe">${icon('cloud')}Test with one synthetic message</button><p id="probeResult"></p></div>
- ${!state.model?`<details><summary>${icon('cloud')}Connect OpenRouter in n8n setup</summary><p>Run the local Relay service with RELAY_ALLOW_EXTERNAL=yes, RELAY_OPENROUTER_MODEL and OPENROUTER_API_KEY. Open its local URL and select OpenRouter here. Keep keys out of this browser file.</p></details>`:''}
+ ${!state.model&&state.mode!=='preview'?`<details><summary>${icon('cloud')}Connect OpenRouter in n8n setup</summary><p>Run the local Relay service with RELAY_ALLOW_EXTERNAL=yes, RELAY_OPENROUTER_MODEL and OPENROUTER_API_KEY. Open its local URL and select OpenRouter here. Keep keys out of this browser file.</p></details>`:''}
  <div id="limit"><label for="cutoff">Auto-label threshold <output>${s.cutoff}%</output></label><input type="range" id="cutoff" min="85" max="100" value="${s.cutoff}"><p>Safety flags always go to review.</p></div></div>
  <button type="submit" class="primary">${icon('check')}Save settings</button></form>`);
  adjust();
@@ -174,8 +171,9 @@ document.addEventListener('click',async e=>{
  if(!b||busy||(b.type==='submit'&&b.closest('form')))return;
  const d=b.dataset;
  try{
-   if(d.page){page=d.page;filter='all';resetView();render();$('nav [aria-current]').focus();}
-   if(d.filter){filter=d.filter;resetView();render();$('.tabs [aria-pressed=true]').focus();}
+   if(d.page){switchPage(d.page);return;}
+   if(await guestClick(b))return;
+   if(d.filter){filter=d.filter;resetView();render();fadeIn($('.desk'));$('.tabs [aria-pressed=true]').focus();}
    if(b.matches('.row')){
      selected=d.id;editing=false;drawDesk();
      if(innerWidth<800){window.scrollTo(0,0);$('#back').focus({preventScroll:true});}
@@ -189,17 +187,18 @@ document.addEventListener('click',async e=>{
      drawDesk();(editing?$('#category'):$('#edit')).focus();
    }
    if(b.id==='json'){$('pre').hidden=!$('pre').hidden;b.setAttribute('aria-expanded',!$('pre').hidden);}
-   if(b.id==='mode'||b.id==='settings')configure();
+   if(b.id==='mode')configure();
+   if(b.id==='settings')settingsView(offline?'mailbox':'rules');
    if(b.id==='try'&&offline)tryMail();
-   if(b.id==='close')dlg.close();
+   if(b.id==='close')dismiss();
    if(b.id==='probe'&&$('#consent').checked){
      b.disabled=true;$('#probeResult').textContent='Testing one synthetic message…';
      try{const result=await api('probe',{consent:true});$('#probeResult').textContent='Connected · '+result.category+' · '+pct(result.confidence);}
      finally{if($('#probe'))$('#probe').disabled=false;}
    }
    if(b.id==='replay'&&offline){const n=batch();render();toast(n+' duplicate deliveries skipped. Decisions unchanged.');}
-   if(b.id==='reset'&&offline&&confirm('Replace the local sample inbox and log using your current settings?')){
-     drafts.clear();state.jobs=[];state.events=[];page='inbox';filter='all';resetView();batch();render();toast('Sample inbox rebuilt.');
+   if(b.id==='reset'&&offline&&confirm('Rebuild this dataset with your current settings? This removes your corrections, added messages, pending deliveries and log.')){
+     drafts.clear();delete state.pending;state.jobs=[];state.events=[];page='inbox';filter='all';resetView();batch();render();toast('Inbox rebuilt.');
    }
    if(b.id==='reload'){resetView();await refresh();}
    if(d.resume){await api('resume',{id:d.resume});await refresh();}
@@ -215,9 +214,10 @@ document.addEventListener('submit',async e=>{
      else await api('settings',{...s,consent:$('#consent').checked});
      dlg.close();await refresh();toast(modes[mode]+' mode saved for new messages.');
    }else if(e.target.id==='sample'&&offline){
+     if(!$('#subject').value.trim()||!$('#excerpt').value.trim())throw Error('Enter a subject and a message, each with at least one visible character.');
      const id='try-'+crypto.randomUUID(),mode=state.settings.mode;
      state.settings.mode=$('#runmode').value;
-     receive({id,subject:$('#subject').value,sender:'Demo sender',text:$('#excerpt').value});
+     receive({id,subject:$('#subject').value.trim(),sender:'Demo sender',text:$('#excerpt').value.trim()});
      state.settings.mode=mode;state.jobs.unshift(state.jobs.pop());save();dlg.close();resetView();page='inbox';filter='all';selected=id;render();
    }else if(e.target.id==='decision'){
      const id=e.target.dataset.id,j=state.jobs.find(j=>j.id===id),category=$('#category').value,note=$('#note').value.trim();
@@ -239,16 +239,22 @@ document.addEventListener('submit',async e=>{
 });
 async function init(){
  if(offline){
-   try{const s=JSON.parse(localStorage.getItem(key));if(s?.mode==='offline'&&s.jobs?.length)state={...state,...s};}catch{}
+   try{const s=JSON.parse(sessionStorage.getItem(key));if(s?.mode==='offline'){
+      dataset=s.dataset||'work';
+      mails=dataset==='upload'?s.originals:inboxData(dataset,samples);
+      state={...state,...s};
+   }}catch{}
    if(!state.jobs.length)batch();
+   countVisit();
  }
  try{await refresh();}catch{render();}
  if(!offline)setInterval(async()=>{
-   if(busy||editing||dlg.open||document.activeElement?.closest('form,.lookup')||$('#decision details[open]'))return;
+   if(busy||editing||dlg.open||page==='guide'||$('.alertItem[open]')||document.activeElement?.closest('form,.lookup')||$('#decision details[open]'))return;
    try{const next=await api('state');if(!loaded||next.events[0]?.eventId!==state.events[0]?.eventId){
      const a=next.events.find(t=>t.kind==='Alert'&&t.eventId>(state.events[0]?.eventId||0));
      if(a)toast(a.detail);state=next;loaded=true;render();
    }}catch{toast('Service unavailable. Check the local server.');}
  },10000);
 }
+/*GUEST*/
 init();

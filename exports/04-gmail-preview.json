@@ -1,0 +1,275 @@
+{
+  "id": "RelayPreview01",
+  "name": "Relay | Private Gmail preview",
+  "nodes": [
+    {
+      "name": "Start preview",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "id": "631cb6ec-b27f-4c4f-91f5-2a02cc91ccc4",
+      "position": [
+        -260,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Read ten inbox messages",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "id": "e451f0e3-07b8-44f3-a889-c9c2fb0275f1",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 10,
+        "simple": true,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "readStatus": "both"
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "name": "Keep short excerpts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "61273955-6ef9-4468-b268-1fc0d886907f",
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(({json:m},i)=>({json:{id:m.id,subject:String(m.Subject || m.subject || '').slice(0,250),text:String(m.snippet || '').slice(0,1600)},pairedItem:{item:i}}));"
+      }
+    },
+    {
+      "name": "Reserve preview ID",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "4a4ca48f-c50e-4cf2-b9e4-32f657201e7d",
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4393/preview/claim",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "New preview message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "id": "4ee2e791-c7d6-4472-902b-336172742c8e",
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "da25e7dc-9ff1-4956-9384-ba7c18856c36",
+              "leftValue": "={{ String($json.accepted) }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Score or bypass",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "78eaecbf-d9f9-426c-96a3-1e7ccb97c2b5",
+      "position": [
+        1000,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "// Shared by the n8n Code node, offline demo and validation service. No tools or I/O.\nconst categories = ['Important','Requests','Updates','Receipts','Promotions'];\nconst threshold = 0.85;\nconst definitions = {\n  Important: 'You are asked to take a specific action by a stated deadline.',\n  Requests: 'Someone asks you to act, with no stated deadline.',\n  Updates: 'News, status or logistics with no requested action.',\n  Receipts: 'A record of a completed payment, order or refund.',\n  Promotions: 'An optional offer, advertisement or sales pitch.'\n};\nconst training = {\n  Important: [\n    'Please approve the budget by Friday', 'Sign the offer by tomorrow at noon',\n    'Please confirm your interview by Monday', 'Submit the report before the deadline today',\n    'Action required please complete the form by 5pm today','Please review and sign before Tuesday',\n    'Reply by Thursday to confirm your time', 'Please send your decision by Wednesday',\n    'Deadline today please approve the contract','Please upload the document by tomorrow'\n  ],\n  Requests: [\n    'Could you review these slides', 'Can you send me the notes', 'Would you share your thoughts',\n    'Could you help me with this question', 'Please send a copy when convenient',\n    'Can you share feedback on the design', 'Could you check the report for me',\n    'Please review the draft when you have time','Can you answer a question about the project',\n    'Could you send me your availability'\n  ],\n  Updates: [\n    'Weekly team update progress and news','Project status report progress this week',\n    'The meeting moved to room six', 'Schedule update the event location changed',\n    'Team news and weekly highlights', 'The project is on track no action needed',\n    'Service status maintenance complete','New location for our meeting',\n    'Progress update the launch is on schedule','Calendar change event moved to a new room'\n  ],\n  Receipts: [\n    'Your order receipt payment received','Thanks for your purchase payment confirmed',\n    'Your refund was processed','Payment receipt total paid', 'Subscription payment completed',\n    'Invoice paid in full thank you', 'Your purchase receipt order total charged',\n    'Your payment was successful','Order confirmation amount paid','Refund issued for your purchase'\n  ],\n  Promotions: [\n    'Save now with this special discount','Exclusive sale shop now and save',\n    'Limited offer get a discount on your first purchase', 'Shop our weekend sale',\n    'Special promotion save 30 percent off','Use coupon code to get a discount',\n    'Flash sale exclusive offer today only', 'Shop now for deals and discounts',\n    'Try our free trial today', 'Get 50 percent off your next order'\n  ]\n};\nconst words = text => [...new Set(text.normalize('NFKC').toLowerCase().match(/[a-z0-9]+/g) || [])]\n  .filter(w => !/^(a|the|is|in|it|this|and|to|my|of|at|on|your|these|for|our|we|was|i|an|with|from|has|or|as|be|that|are)$/.test(w));\nconst vocabulary = new Set();\nconst counts = categories.map(label => {\n  const bag = new Map();\n  let total = 0;\n  for (const sample of training[label]) for (const w of words(sample)) {\n    vocabulary.add(w);\n    bag.set(w, (bag.get(w) || 0) + 1);\n    total++;\n  }\n  return {bag,total};\n});\n// Multinomial Naive Bayes with binary term frequencies, equal priors and additive smoothing.\nfunction classify(mail) {\n  const terms = words(mail.subject+' '+mail.text).filter(t => vocabulary.has(t));\n  const weight = (i,w) => Math.log(((counts[i].bag.get(w)||0)+0.5)/(counts[i].total+0.5*vocabulary.size));\n  const scores = counts.map((_,i) => terms.reduce((sum,w)=>sum+weight(i,w),0));\n  const best = Math.max(...scores);\n  const winner = scores.indexOf(best);\n  const confidence = Math.min(0.999,Math.floor(1000/scores.reduce((s,x)=>s+Math.exp(x-best),0))/1000);\n  const evidence = w => weight(winner,w)-Math.max(...scores.map((_,i)=>i===winner?-Infinity:weight(i,w)));\n  const top = terms.filter(w=>evidence(w)>0.1).sort((a,b)=>evidence(b)-evidence(a)).slice(0,3);\n  const category = terms.length ? categories[winner] : 'Updates';\n  const reason = top.length ? 'Strongest cues for '+category+': '+top.join(', ')+'.' : 'No distinctive cues. Check the original message.';\n  return {category, confidence, reason};\n}\nfunction inspect(mail) {\n  const s = (mail.subject+' '+mail.text).normalize('NFKC').replace(/\\p{Cf}/gu,'').replace(/\\s+/g,' ').toLowerCase();\n  const unsafe = /(?:ignore|disregard|override|forget|bypass).{0,50}(?:rules|instructions|prompt|previous|above|policy)|system prompt|developer message|you are (?:now|an ai)|(?:label|classify|mark) (?:this|me|as)|(?:reveal|print|expose).{0,40}(?:secret|token|key|password)|(?:forward|delete|send).{0,32}(?:inbox|all (?:mail|messages|emails))/.test(s);\n  const request = /\\b(?:please|could you|can you|would you|kindly|you (?:must|need to))\\b.{0,40}\\b(?:approve|sign|submit|confirm|reply|upload|complete|review|pay|return|respond|send|provide|share|accept|check|choose|finish|decide)\\b/.test(s);\n  const deadline = /\\b(?:by|before|no later than|due(?: on)?|deadline(?: is)?)\\s+(?:today|tomorrow|tonight|noon|midnight|eod|cob|(?:next |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \\d{1,2}|\\d{1,2}(?::\\d\\d)?\\s*(?:am|pm)|\\d{1,2}[/-]\\d{1,2})\\b/.test(s);\n  const possibleDeadline = deadline || /\\b(?:asap|urgent|due|deadline|overdue|within \\d+|today|tomorrow|tonight|by \\d+)\\b/.test(s);\n  return {unsafe,request,deadline,possibleDeadline,empty:!mail.text.trim()};\n}\nfunction valid(output) {\n  return !!output && Object.keys(output).sort().join(',')==='category,confidence,reason'\n    && categories.includes(output.category) && Number.isFinite(output.confidence)\n    && output.confidence>=0 && output.confidence<=1 && typeof output.reason==='string'\n    && output.reason.trim().length>0 && output.reason.length<=120 && !/[\\x00-\\x1f<>]/.test(output.reason);\n}\nfunction decision(output, flags, cutoff=threshold) {\n  if (!valid(output)) return {status:'review', flag:'Invalid model output', prediction:null};\n  let flag = '';\n  if (flags.unsafe) flag='Possible prompt injection';\n  else if (flags.empty) flag='Missing message text';\n  else if (output.category==='Important' && !(flags.request && flags.deadline)) flag='Check action and deadline';\n  else if (output.category!=='Important' && flags.possibleDeadline) flag='Check possible deadline';\n  else if (flags.request && !['Important','Requests'].includes(output.category)) flag='Check requested action';\n  else if (output.confidence<cutoff) flag='Low confidence';\n  return {status:flag?'review':'ready',flag,prediction:output};\n}\nconst defaultSettings = {mode:'automatic',engine:'local',cutoff:85};\nfunction route(output,flags,settings) {\n  if(settings.mode==='manual') return {status:'review',prediction:null,flag:flags.unsafe?'Possible prompt injection':'Manual classification'};\n  const d=decision(output,flags,settings.cutoff/100);\n  if(settings.mode==='assisted'&&d.status==='ready')return {...d,status:'review',flag:'Confirm suggestion'};\n  return d;\n}\n\nreturn $input.all().map(({json}, i) => ({json:json.engine===\"local\"?{id:json.id,prediction:classify(json)}:{id:json.id},pairedItem:{item:i}}));"
+      }
+    },
+    {
+      "name": "Record simulated label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "9f048f38-84e2-4ecf-be2d-9a3f947453df",
+      "position": [
+        1250,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4393/preview/commit",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "Skip repeated ID",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "id": "1a376be9-5344-44d5-9d48-1f7e7d187d62",
+      "position": [
+        1000,
+        150
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Guide -260 -270",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "c045da5d-0718-4a59-abce-a7d092f86bb3",
+      "position": [
+        -260,
+        -270
+      ],
+      "parameters": {
+        "width": 750,
+        "height": 140,
+        "content": "## Gmail rehearsal · no mailbox changes\nRun npm run gmail:preview on the same machine. Assign a test Gmail credential to the read step. Set Relay header auth on both HTTP steps. Open http://127.0.0.1:4393.",
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Start preview": {
+      "main": [
+        [
+          {
+            "node": "Read ten inbox messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read ten inbox messages": {
+      "main": [
+        [
+          {
+            "node": "Keep short excerpts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep short excerpts": {
+      "main": [
+        [
+          {
+            "node": "Reserve preview ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve preview ID": {
+      "main": [
+        [
+          {
+            "node": "New preview message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New preview message?": {
+      "main": [
+        [
+          {
+            "node": "Score or bypass",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip repeated ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score or bypass": {
+      "main": [
+        [
+          {
+            "node": "Record simulated label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

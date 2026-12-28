@@ -2,7 +2,9 @@
 
 **Relay** is a human-reviewed email classifier built with n8n, JavaScript and SQLite. It decides which emails can be labeled automatically and which ones need a person. The model has no mailbox tools. The Gmail workflow changes only Relay labels.
 
-[Watch the 23-second demo](output/demo.mp4) · [Download the offline inbox](https://raw.githubusercontent.com/dlepighe1/inbox-triage-automation/main/Relay.html) · [Results](docs/results.md) · [Automation brief](output/pdf/Automation.pdf) · [UI/UX case study](UI-UX/Review-desk.pdf)
+[**Try Relay as a guest**](https://relay-inbox-triage.leorangers77.chatgpt.site) · [**Read the step-by-step workflow guide**](https://relay-inbox-triage.leorangers77.chatgpt.site/guide) · [Guide on GitHub](docs/guide.md)
+
+[Watch the short demo](output/demo.mp4) · [Download the offline inbox](https://raw.githubusercontent.com/dlepighe1/inbox-triage-automation/main/Relay.html) · [Results](docs/results.md) · [Automation brief](output/pdf/Automation.pdf) · [UI/UX case study](UI-UX/Review-desk.pdf)
 
 ![Relay showing all nine synthetic emails, a review flag and an editable suggestion](UI-UX/screens/inbox.png)
 
@@ -33,9 +35,19 @@ The default local model returns three validated fields. This example comes from 
 
 ## Try it
 
-**No setup.** Download [Relay.html](Relay.html) and open the saved file locally. It embeds the classifier, styles, icons and synthetic mailbox. Choose **Needs review**, open Alex Rivera’s message, change Updates to Requests and save a note. Inspect **Activity**, then **Replay batch**. Open **Labeled** to edit a saved category. Try the Bright Goods message to see an injection flag override a high score.
+**No setup.** Open the [guest inbox](https://relay-inbox-triage.leorangers77.chatgpt.site) or download [Relay.html](Relay.html) and open the saved file locally. The standalone [Guide.html](Guide.html) can be opened beside it. Both include their own fonts and styling. Choose **Needs review**, open Alex Rivera’s message, change Updates to Requests and save a note. Inspect **Activity**, then **Replay batch**. Open **Labeled** to edit a saved category. Try the Bright Goods message to see an injection flag override a high score.
 
-**Classification setup** applies to new messages. Choose Automatic to label passing predictions at 85% or higher, Assisted to review every suggestion, or Manual to skip scoring. **Try a message** accepts fictional text in the offline demo. **Reset demo** replaces that local sample history using the selected mode. Real mailbox changes require a separately configured service and workflow.
+**Settings → Rules** applies to new messages. Choose Automatic to label passing predictions at 85% or higher, Assisted to review every suggestion, or Manual to skip scoring. **Try a message** accepts fictional text in the offline demo. **Reset inbox** rebuilds the selected dataset using the selected mode. Real mailbox changes require a separately configured service and workflow.
+
+| To try | Go to | Expected result |
+| --- | --- | --- |
+| Switch between work, shopping and campus | Settings → Inboxes | Confirm to reload with nine examples and your current rules |
+| Use your own fictional examples | Settings → Inboxes → CSV or JSON example | Validate and load 1–200 rows with subject and text, up to 1 MiB |
+| Test recovery | Run simulation → Delivery failure → Alerts | Open the notice, restore delivery and check Activity |
+| Check suspicious content | Run simulation → Suspicious message | A safety flag holds the message until a person decides |
+| Rehearse with your own Gmail | Settings → Gmail → [private setup](docs/gmail-setup.md#private-preview) | A separate local n8n workflow reads up to ten messages and simulates all decisions in memory |
+
+Imports and decisions stay in tab storage. Use only made-up or anonymized text. The public demo uses local classification and never asks for Gmail credentials. The [hosted counter](hosting/worker.mjs) records aggregate UTC daily opens and estimated browser counts. There is no public report endpoint. Refreshes and confirmed inbox changes in a tab on the same day do not increment the count. See the [guide](docs/guide.md) for the limits of these estimates.
 
 **Run with n8n.** Use Node 22.13+ with built-in SQLite and a self-hosted n8n process on the same computer. No dependency install is needed for the checked-in demo or server.
 
@@ -45,7 +57,8 @@ npm start
 
 1. Start local n8n in another terminal if needed. Use its [workflow import](https://docs.n8n.io/workflows/export-import/) to open [01-demo.json](exports/01-demo.json).
 2. Execute it, then open [the SQLite review console](http://127.0.0.1:4391). Use the numeric address. A fresh ledger yields nine decisions from ten deliveries. Five get simulated labels and four need review. Run it again for ten extra skips.
-3. For a test mailbox, follow [Gmail setup](docs/gmail-setup.md) with [02-gmail.json](exports/02-gmail.json) and [03-alert.json](exports/03-alert.json). [OpenRouter setup](docs/openrouter.md) is optional. All exports are inactive. No keys are included. The URLs assume a same-host process, so n8n Cloud or container networks need separate secured configuration.
+3. For a read-only rehearsal, use [04-gmail-preview.json](exports/04-gmail-preview.json) with [private preview setup](docs/gmail-setup.md#private-preview) on port 4393.
+4. To test actual label changes, follow [Gmail setup](docs/gmail-setup.md) with [02-gmail.json](exports/02-gmail.json) and [03-alert.json](exports/03-alert.json). [OpenRouter setup](docs/openrouter.md) is optional. All exports are inactive. No keys are included. The URLs assume a same-host process, so n8n Cloud or container networks need separate secured configuration.
 
 ## Comparison on 100 synthetic messages
 
@@ -69,8 +82,9 @@ npm run smoke
 
 - The Node tests exercise output validation, injection checks, idempotency, stale claims, reviewer edits, lease recovery, a mocked OpenRouter transport and input separation.
 - The benchmark writes per-message [results](output/benchmark.json). No model is run on the blind study by these commands.
-- Stop the server before smoke testing. The smoke test uses ports 4391, 58978 and 58979, a fresh temporary n8n home, a synthetic HTTP 503 and two manual n8n CLI runs. It assumes standard Windows npm-global n8n. Elsewhere set `N8N_BIN` to the actual n8n JavaScript CLI entry point.
-- `npm ci --ignore-scripts` and `npm run build` regenerate HTML and workflow templates. `npm run export` imports those templates into isolated n8n, exports all three, strips instance metadata, verifies the graph matches and checks for secret patterns. Use `exports/` for distribution.
+- Stop the server before smoke testing. The smoke test uses ports 4391, 4393, 58978 and 58979, a fresh temporary n8n home, a synthetic HTTP 503 and two manual demo runs. It also exercises a separate copy of the preview with a synthetic data source in place of the Gmail read step. It assumes standard Windows npm-global n8n. Elsewhere set `N8N_BIN` to the actual n8n JavaScript CLI entry point.
+- `npm ci --ignore-scripts` and `npm run build` regenerate HTML and workflow templates. `npm run export` imports those templates into isolated n8n, exports all four, strips instance metadata, verifies the graph matches and checks for secret patterns. Use `exports/` for distribution.
+- Run `python scripts/guest.py` for guest browser tests of simulated deliveries, private imports, reloads, responsive layouts and aggregate counters. Run `node scripts/build.mjs` to regenerate just the two browser pages from their source and [guide](docs/guide.md).
 - For screenshots, screen recording and the two PDFs, run `python scripts/screens.py`, `python scripts/demo.py` and `python scripts/brief.py` on Windows with Playwright Chromium, FFmpeg, ReportLab, Segoe UI and Consolas available.
 
 ## Boundaries

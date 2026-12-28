@@ -8,14 +8,14 @@ colors:
   action-ink: "#082b33"
   action-ink-hover: "#062b33"
   selected: "#b6fdf31c"
-  label-ink: "#adf4e5"
-  label-fill: "#68ddc31f"
-  review-ink: "#ffda9a"
-  review-fill: "#fbc07620"
-  risk-ink: "#ffb9aa"
-  risk-fill: "#ff866721"
-  important-ink: "#d4e1ff"
-  important-fill: "#afc2ff22"
+  label-ink: "#a2f9e3"
+  label-fill: "#24776f5e"
+  review-ink: "#ffdda1"
+  review-fill: "#9a611e57"
+  risk-ink: "#ffc3b7"
+  risk-fill: "#973d375c"
+  important-ink: "#e6e2ff"
+  important-fill: "#6761d05c"
   navy: "#061526"
   glass: "#08172d9e"
   list: "#0b1f3587"
@@ -93,7 +93,7 @@ typography:
     fontWeight: 650
     lineHeight: "21px"
 rounded:
-  badge: "6px"
+  badge: "40px"
   control: "10px"
   row: "12px"
   panel: "16px"
@@ -267,13 +267,13 @@ Dialogs use a near-opaque fill and dim the workspace through a blurred backdrop 
 
 ## Shapes
 
-Corners tighten as elements get smaller, from panels to message rows, controls and status badges. Circular pastel initials identify senders. Thin outline icons accompany text. The confidence indicator uses a rounded track (6px high) with a left-aligned fill.
+Corners tighten as elements get smaller, from panels to message rows, controls and controls. Status badges use a full pill, a fine outline and text. Circular pastel initials identify senders. Thin outline icons accompany text. The confidence indicator uses a rounded track (6px high) with a left-aligned fill.
 
 ## Components
 
 ### Navigation and filters
 
-**Inbox**, **Activity** and **Alerts** share the header. A tint, fine inset border and teal text mark the current destination. Inbox filters use the same selected treatment. Switching filters clears search and sort. Search and the lowest-confidence sort control share a row below the filters.
+**Inbox**, **Activity**, **Alerts** and **Guide** share the header. A tint, fine inset border and teal text mark the current destination. Inbox filters use the same selected treatment. Switching filters clears search and sort. Search and the lowest-confidence sort control share a row below the filters.
 
 ### Mail row
 
@@ -291,9 +291,9 @@ Primary buttons brighten and rise slightly on hover. Mode and edit controls use 
 
 ### Setup and feedback
 
-The setup dialog groups Automatic, Assisted and Manual as radio choices. The selected row gains a teal outline. Automatic mode shows the threshold. Manual mode hides classifier controls. A bottom notice reports saved decisions, while inline feedback stays inside an open dialog.
+Inboxes, Sim account, Rules and Gmail share a settings dialog. Confirming an inbox switch replaces the tab’s data. Cancel preserves the previous state. Expand an alert to read its cause and next step. The Rules tab groups Automatic, Assisted and Manual as radio choices. The selected row gains a teal outline. Automatic mode shows the threshold. Manual mode hides classifier controls. A bottom notice reports saved decisions, while inline feedback stays inside an open dialog.
 
-The reader appears over 420ms, dialogs over 320ms and the confidence bar fills over 600ms. Reduced motion removes animations and transitions.
+The workspace fades out over 140ms and in over 240ms while the header stays in place. The reader appears over 420ms, dialogs over 320ms and the confidence bar fills over 600ms. Reduced motion removes animations and transitions.
 
 ## Do's and Don'ts
 

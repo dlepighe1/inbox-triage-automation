@@ -8,7 +8,9 @@ export function labelMap(input) {
   return input;
 }
 export class Ledger {
-  constructor(path, labels=null) {
+  constructor(path, labels=null, preview=false) {
+    if(preview && (labels||path!==':memory:'))throw Error('Preview requires a memory-only mailbox');
+    this.preview=preview?new Map():null;
     this.labels = labels && labelMap(labels);
     this.db = new DatabaseSync(path);
     this.db.exec('PRAGMA busy_timeout=3000; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;');
@@ -26,6 +28,7 @@ export class Ledger {
     return val?JSON.parse(val):{...defaultSettings};
   }
   configure({mode,engine,cutoff}){
+    if(this.preview&&engine!=='local')throw Error('Preview runs locally');
     if(!['automatic','assisted','manual'].includes(mode)||!['local','openrouter'].includes(engine)||
       !Number.isInteger(cutoff)||cutoff<85||cutoff>100)throw Error('Invalid settings');
     return this.tx(()=>{
@@ -44,8 +47,8 @@ export class Ledger {
   }
   job(id) {return this.db.prepare('SELECT * FROM jobs WHERE id=?').get(id);}
   claim(input,model) {
-    const mail = this.labels ? input : samples.find(x=>x.id===input.id);
-    if (!mail || (this.labels && !/^[0-9a-f]{8,32}$/.test(mail.id)) ||
+    const mail = (this.labels||this.preview) ? input : samples.find(x=>x.id===input.id);
+    if (!mail || ((this.labels||this.preview) && !/^[0-9a-f]{8,32}$/.test(mail.id)) ||
         typeof mail.id!=='string' || typeof mail.subject!=='string' || typeof mail.text!=='string') throw Error('Invalid intake');
     const {id}=mail, subject=mail.subject.slice(0,250), text=mail.text.slice(0,1600);
     const flags=inspect({subject,text});
@@ -53,6 +56,7 @@ export class Ledger {
       const added=this.db.prepare("INSERT INTO jobs(id,status,flags,created) VALUES(?, 'scoring', ?, ?) ON CONFLICT(id) DO NOTHING")
         .run(id, JSON.stringify(flags),Date.now()).changes;
       if(!added){this.event('Skipped',id,'Duplicate delivery'); return {id,accepted:false};}
+      if(this.preview)this.preview.set(id,{sender:'Gmail preview',subject:subject||'(No subject)',text});
       const config=this.settings();
       const remote=config.engine==='openrouter';
       const skip=config.mode==='manual'||(remote&&(flags.unsafe||flags.empty));
@@ -160,7 +164,7 @@ export class Ledger {
   snapshot() {
     this.sweep();
     const jobs=this.db.prepare("SELECT id,status,prediction,final,flag,created,version,source,attempts FROM jobs ORDER BY created,rowid").all()
-      .map(j=>({...j,prediction:JSON.parse(j.prediction),...(!this.labels?samples.find(s=>s.id===j.id):{})}));
-    return {jobs,settings:this.settings(),mode:this.labels?'gmail':'server',events:this.db.prepare('SELECT * FROM events ORDER BY eventId DESC LIMIT 300').all()};
+      .map(j=>({...j,prediction:JSON.parse(j.prediction),...(this.preview?this.preview.get(j.id):!this.labels?samples.find(s=>s.id===j.id):{})}));
+    return {jobs,settings:this.settings(),mode:this.preview?'preview':this.labels?'gmail':'server',events:this.db.prepare('SELECT * FROM events ORDER BY eventId DESC LIMIT 300').all()};
   }
 }

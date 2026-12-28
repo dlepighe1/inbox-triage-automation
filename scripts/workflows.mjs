@@ -18,7 +18,7 @@ function node(name,type,typeVersion,x,y,parameters={},extra={}) {
   return {name,type:'n8n-nodes-base.'+type,typeVersion,id:randomUUID(),position:[x,y],parameters,...extra};
 }
 function http(name,path,x,y,live,body){
-  const params={method:body?'POST':'GET',url:'http://127.0.0.1:'+(live?4392:4391)+path,options:{timeout:30000,redirect:{redirect:{followRedirects:false}}}};
+  const params={method:body?'POST':'GET',url:'http://127.0.0.1:'+(path.startsWith('/preview/')?4393:live?4392:4391)+path,options:{timeout:30000,redirect:{redirect:{followRedirects:false}}}};
   if(live) Object.assign(params,{authentication:'genericCredentialType',genericAuthType:'httpHeaderAuth'});
   if(body) Object.assign(params,{sendBody:true,specifyBody:'json',jsonBody:body});
   return node(name,'httpRequest',4.2,x,y,params,{retryOnFail:true,maxTries:3,waitBetweenTries:1500});
@@ -68,3 +68,16 @@ save('03-alert','RelayFailure01','Relay | Failed run alert',[
   http('Alert local operator','/failure',280,0,true,"={{ { run: String($json.execution?.id || $execution.id) } }}"),
   note(0,-220,550,'## Relay   |   Failure alert\nUse Relay header auth. Select this workflow in the Gmail workflow settings. Only a run ID goes to the local console.')
 ],[['Failed execution','Alert local operator']]);
+const previewNodes=[
+  node('Start preview','manualTrigger',1,-260,0),
+  node('Read ten inbox messages','gmail',2.2,0,0,{resource:'message',operation:'getAll',returnAll:false,limit:10,simple:true,filters:{labelIds:['INBOX'],readStatus:'both'},options:{}},{retryOnFail:true,maxTries:3,waitBetweenTries:2000}),
+  node('Keep short excerpts','code',2,250,0,{jsCode:"return $input.all().map(({json:m},i)=>({json:{id:m.id,subject:String(m.Subject || m.subject || '').slice(0,250),text:String(m.snippet || '').slice(0,1600)},pairedItem:{item:i}}));"}),
+  http('Reserve preview ID','/preview/claim',500,0,true,'={{ $json }}'),
+  branch('New preview message?',750,0,'={{ String($json.accepted) }}','true'),
+  node('Score or bypass','code',2,1000,-100,{jsCode:code}),
+  http('Record simulated label','/preview/commit',1250,-100,true,'={{ $json }}'),
+  node('Skip repeated ID','noOp',1,1000,150),
+  note(-260,-270,750,'## Gmail rehearsal · no mailbox changes\nRun npm run gmail:preview on the same machine. Assign a test Gmail credential to the read step. Set Relay header auth on both HTTP steps. Open http://127.0.0.1:4393.')
+];
+save('04-gmail-preview','RelayPreview01','Relay | Private Gmail preview',previewNodes,
+  [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[4,7,1]].map(([a,b,p=0])=>[previewNodes[a].name,previewNodes[b].name,p]));

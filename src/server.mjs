@@ -9,7 +9,9 @@ import {providerFromEnv} from './openrouter.mjs';
 
 export function createService(db, token, provider=null) {
   const live=!!db.labels;
-  if (live && (!token || token.length<32)) throw Error('Set RELAY_TOKEN to a random secret of at least 32 characters');
+  const preview=!!db.preview;
+  if(preview)provider=null;
+  if ((live||preview) && (!token || token.length<32)) throw Error('Set RELAY_TOKEN to a random secret of at least 32 characters');
   return http.createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
     const path=req.url;
@@ -30,9 +32,9 @@ export function createService(db, token, provider=null) {
       }
       const ui=path.startsWith('/ui/');
       if(ui && req.headers['x-relay-ui']!=='1') return reply(403,{error:'Review in the local console'});
-      if(!ui && live && req.headers['x-relay-key']!==token) return reply(403,{error:'Credential required'});
+      if(!ui && (live||preview) && req.headers['x-relay-key']!==token) return reply(403,{error:'Credential required'});
       if(req.method==='GET' && path==='/ui/state') return reply(200,{...db.snapshot(),model:provider?.model||null});
-      if(req.method==='GET' && path==='/demo/batch' && !live) return reply(200,[...samples,samples[0]].map(({id})=>({id})));
+      if(req.method==='GET' && path==='/demo/batch' && !live&&!preview) return reply(200,[...samples,samples[0]].map(({id})=>({id})));
       if(req.method!=='POST'|| !/^application\/json\b/i.test(req.headers['content-type']||'')) return reply(400,{error:'Expected POST with JSON'});
       let data='';
       req.setEncoding('utf8');
@@ -52,7 +54,7 @@ export function createService(db, token, provider=null) {
         console.error('Relay alert · failed n8n execution',id);
         return reply(200,{ok:true});
       }
-      const prefix=live?'/gmail':'/demo';
+      const prefix=preview?'/preview':live?'/gmail':'/demo';
       if(path===prefix+'/claim'){
         const claim=db.claim(body,provider?.model);
         if(claim.engine==='openrouter'){
@@ -74,13 +76,14 @@ export function createService(db, token, provider=null) {
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   const env=process.env;
-  const live=env.RELAY_MODE==='gmail';
+  const preview=process.argv.includes('--preview');
+  const live=!preview&&env.RELAY_MODE==='gmail';
   const dir=live?join(homedir(),'.relay-triage'):resolve('.local');
   mkdirSync(dir,{recursive:true});
   if (live && !/^[a-z0-9_-]{1,40}$/.test(env.RELAY_MAILBOX||'')) throw Error('Set a unique RELAY_MAILBOX alias');
-  const db=new Ledger(join(dir,(live?env.RELAY_MAILBOX:'demo')+'.sqlite'),live?JSON.parse(env.RELAY_LABELS||'{}'):null);
+  const db=new Ledger(preview?':memory:':join(dir,(live?env.RELAY_MAILBOX:'demo')+'.sqlite'),live?JSON.parse(env.RELAY_LABELS||'{}'):null,preview);
   if (live && !db.labels) throw Error('Missing labels');
-  const port=live?4392:4391;
-  createService(db,env.RELAY_TOKEN,providerFromEnv(env)).listen(port,'127.0.0.1',()=>console.log('Relay · '+(live?'Gmail':'synthetic only')+' · http://127.0.0.1:'+port));
+  const port=preview?4393:live?4392:4391;
+  createService(db,env.RELAY_TOKEN,preview?null:providerFromEnv(env)).listen(port,'127.0.0.1',()=>console.log('Relay · '+(preview?'Gmail preview · No mailbox changes':live?'Gmail':'synthetic only')+' · http://127.0.0.1:'+port));
   setInterval(()=>db.sweep(),30000).unref();
 }

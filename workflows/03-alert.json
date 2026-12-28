@@ -7,7 +7,7 @@
       "name": "Failed execution",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
-      "id": "0b3de320-1127-4ef7-a208-81e6173d11d3",
+      "id": "fa7e392c-f23e-4d0f-b478-7feebd1c12e8",
       "position": [
         0,
         0
@@ -18,7 +18,7 @@
       "name": "Alert local operator",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "id": "e56cb3af-9864-4389-9eb3-543321f28ed6",
+      "id": "df36cc9c-2ce1-4855-af18-f525dbf853e9",
       "position": [
         280,
         0
@@ -48,7 +48,7 @@
       "name": "Guide 0 -220",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "id": "f2b45c47-39f1-4280-968c-52e42e1f69af",
+      "id": "c8431e22-ebb0-487a-a264-d9d91549d208",
       "position": [
         0,
         -220

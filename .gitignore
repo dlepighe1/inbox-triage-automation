@@ -11,3 +11,5 @@ __pycache__/
 *human-result*.json
 output/initial-export/
 docs/portfolio.md
+.relay-host/
+.private-reports/

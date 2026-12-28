@@ -7,7 +7,7 @@
       "name": "New inbox mail",
       "type": "n8n-nodes-base.gmailTrigger",
       "typeVersion": 1.3,
-      "id": "a0357f38-68ee-443c-97b4-70418f014864",
+      "id": "bbb003c9-418d-443e-a806-d166ea417964",
       "position": [
         -250,
         0
@@ -34,7 +34,7 @@
       "name": "Limit untrusted data",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "id": "7cdb88de-62c4-412b-b503-cfdbd179bbaa",
+      "id": "cd95a49c-8b87-4290-8847-6945afe540ff",
       "position": [
         0,
         0
@@ -47,7 +47,7 @@
       "name": "Claim once",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "id": "4a009389-439a-40b1-bda3-1909333a6b5b",
+      "id": "6bd9eaa0-db59-470d-bf74-969d8186b204",
       "position": [
         250,
         0
@@ -77,7 +77,7 @@
       "name": "First delivery?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "id": "c4642372-d00f-4d2c-82f3-8291dcc3372e",
+      "id": "25d00a56-6bc8-42ed-b83e-f594841e0d0d",
       "position": [
         500,
         0
@@ -92,7 +92,7 @@
           },
           "conditions": [
             {
-              "id": "e430c32f-5eb4-4013-92f0-9d039033e382",
+              "id": "d612c500-46c5-4a60-96b1-39ee4ccc6376",
               "leftValue": "={{ String($json.accepted) }}",
               "rightValue": "true",
               "operator": {
@@ -110,7 +110,7 @@
       "name": "Skip duplicate",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
-      "id": "2d65e7d2-059e-48b5-af60-1782319aad11",
+      "id": "22e93f92-7a0f-4923-bcef-5a8116807e58",
       "position": [
         750,
         180
@@ -121,7 +121,7 @@
       "name": "Score locally",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "id": "1e14c26b-32c7-4bdc-b602-feeb1910d092",
+      "id": "f80537cd-d41f-4058-a11c-d27e181b8e20",
       "position": [
         750,
         -100
@@ -134,7 +134,7 @@
       "name": "Validate and record",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "id": "20592d8f-6f8c-44a1-88bc-7261ec027cf0",
+      "id": "0dc73473-604b-4e72-9d9f-e594510d310f",
       "position": [
         1000,
         -100
@@ -164,7 +164,7 @@
       "name": "Needs review?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "id": "cffc231d-f3b1-4542-a242-85882d976d18",
+      "id": "89553d59-06ca-45ae-83b2-ae30703bcf47",
       "position": [
         1250,
         -100
@@ -179,7 +179,7 @@
           },
           "conditions": [
             {
-              "id": "351edfd3-d4bb-4eba-9984-22ace69d2f49",
+              "id": "19251f75-a05e-40b7-a561-19413dd2b6c3",
               "leftValue": "={{ $json.status }}",
               "rightValue": "review",
               "operator": {
@@ -197,7 +197,7 @@
       "name": "Review queue",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
-      "id": "c20c867f-3269-4815-8d15-d3576de8f2cc",
+      "id": "8ddf158c-4729-44f3-a4c0-a70443159bb5",
       "position": [
         1500,
         -220
@@ -208,7 +208,7 @@
       "name": "Label queued",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
-      "id": "958c16f3-4cb4-4de0-9fc0-38766fc03486",
+      "id": "80fe72af-1f6f-4c28-8748-86c00fb1f2b7",
       "position": [
         1500,
         40
@@ -219,7 +219,7 @@
       "name": "Guide -250 -300",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "id": "fa7a314e-7ad8-4633-8bb8-3cdca86df713",
+      "id": "85ba7507-f660-476d-a115-b7136bee075c",
       "position": [
         -250,
         -300
@@ -235,7 +235,7 @@
       "name": "Guide 670 -405",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "id": "38e9e6d8-6045-473f-813a-ac130ee6d9bd",
+      "id": "c8154bc4-cfbd-402e-a001-cb61ecf62942",
       "position": [
         670,
         -405
@@ -251,7 +251,7 @@
       "name": "Every minute",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "id": "bc7d3c5b-5d53-402c-ae94-4b0dd9380fcb",
+      "id": "563776fa-713c-4323-be31-9f6e6841e189",
       "position": [
         -250,
         600
@@ -271,7 +271,7 @@
       "name": "Lease one label",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "id": "0451ba09-1539-427f-ad9d-3e9106030a37",
+      "id": "f1d5ef28-29e4-4bbd-957c-efcff235cc2c",
       "position": [
         0,
         600
@@ -301,7 +301,7 @@
       "name": "Add approved label",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "id": "a687fc0d-3539-4aeb-ba27-3f627e841168",
+      "id": "b64165c3-94f1-4d24-b014-af7c9479c96a",
       "position": [
         250,
         600
@@ -320,7 +320,7 @@
       "name": "Replace prior Relay label?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "id": "c9fb6e5b-ac3e-4cb8-b03c-1c836a873784",
+      "id": "b2346ea7-2c66-4ac0-a932-8da6edc23bcb",
       "position": [
         500,
         600
@@ -335,7 +335,7 @@
           },
           "conditions": [
             {
-              "id": "ee33af38-9c06-4f33-abb8-2fa8ab658210",
+              "id": "958c2307-cced-443d-9e47-63938269867b",
               "leftValue": "={{ String($json.id === $('Lease one label').first().json.id && !!$('Lease one label').first().json.previousId && $json.labelIds.includes($('Lease one label').first().json.labelId) && $json.labelIds.includes($('Lease one label').first().json.previousId)) }}",
               "rightValue": "true",
               "operator": {
@@ -353,7 +353,7 @@
       "name": "Remove prior Relay label",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "id": "112ef1c6-3681-4499-96d4-877cc82c05df",
+      "id": "a8857dfc-ec59-4447-a38c-42f15ff7ac08",
       "position": [
         750,
         460
@@ -372,7 +372,7 @@
       "name": "Verify and close",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "id": "ba1b2156-d4eb-4b19-9e08-7dbd29afae41",
+      "id": "4a4d7f67-10f7-47e4-97f8-7ae6022a4a23",
       "position": [
         1010,
         600
@@ -402,7 +402,7 @@
       "name": "Guide -250 370",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "id": "557c19d6-8c3b-4ea1-98d6-db6eb834652a",
+      "id": "aa90600d-01a9-4292-bb49-b7e794c9ab32",
       "position": [
         -250,
         370

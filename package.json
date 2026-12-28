@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node src/server.mjs",
+    "gmail:preview": "node src/server.mjs --preview",
     "test": "node --test test/*.test.mjs",
     "build": "node scripts/workflows.mjs && node scripts/build.mjs && node scripts/blind.mjs",
     "export": "node scripts/export.mjs",

@@ -33,6 +33,13 @@ with sync_playwright() as pw:
     step('[data-page="inbox"]',800)
     step('#mode',2300)
     step('#close',900)
+    step('#settings',1700)
+    step('[data-tab="sim"]',1400)
+    step('[data-scenario="outage"]',2100)
+    step('.alertItem summary',2300)
+    step('#recover',3300)
+    assert page.locator('.row').count()==10
+    step('[data-page="guide"]',1800)
     path=page.video.path()
     ctx.close()
     browser.close()

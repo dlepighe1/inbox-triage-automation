@@ -30,8 +30,8 @@ for(const [file,expected] of inputs){
  const payload=JSON.stringify(clean,null,2)+'\n';
  assert(!/"(?:credentials|password|secret|api[_-]?key|authorization|access[_-]?token|refresh[_-]?token|client[_-]?secret|headers|headerParameters)"\s*:|sk-(?:or-)?[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{15,}|ya29\.|AIza[A-Za-z0-9_-]{30}|-----BEGIN .*PRIVATE KEY|Bearer\s+\S+|[a-z0-9_.+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(payload),'Possible secret or personal data');
  for(const n of nodes){
-   if(n.type.endsWith('.httpRequest')) assert(/^http:\/\/127\.0\.0\.1:439[12]\/[a-z/]+$/.test(n.parameters.url));
-   if(n.type.endsWith('.gmail')) assert(['addLabels','removeLabels'].includes(n.parameters.operation));
+   if(n.type.endsWith('.httpRequest')) assert(/^http:\/\/127\.0\.0\.1:439[123]\/[a-z/]+$/.test(n.parameters.url));
+   if(n.type.endsWith('.gmail')) assert((id==='RelayPreview01'?['getAll']:['addLabels','removeLabels']).includes(n.parameters.operation));
  }
  writeFileSync(join(out,file),payload);
  console.log(file, nodes.length,'nodes checked. No inline credentials, pins, auth headers, key patterns or email addresses detected.');

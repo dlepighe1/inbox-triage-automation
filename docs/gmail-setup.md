@@ -4,9 +4,30 @@ These instructions cover the **optional, unverified Gmail integration**. The off
 
 ## Before enabling anything
 
-Use a disposable test account on a trusted single-user machine. Run Node and self-hosted n8n on that same machine. Keep ports 4391 and 4392 on loopback. The local review UI assumes the signed-in computer user is the reviewer. It has origin, host and custom header checks, but no login. Other local software could access it. Avoid shared systems or public tunnels.
+Use a disposable test account on a trusted single-user machine. Run Node and self-hosted n8n on that same machine. Keep ports 4391, 4392 and 4393 on loopback. The local review UI assumes the signed-in computer user is the reviewer. It has origin, host and custom header checks, but no login. Other local software could access it. Avoid shared systems or public tunnels.
 
 Use a supported, patched n8n release for any real data. Local compatibility checks here used 2.8.4. Recheck the node versions, execution retention and error settings in your version. Do not bypass a network protection that prohibits local HTTP requests. The setup requires n8n to reach the local service.
+
+## Private preview
+
+This is the **Settings → Gmail** path. It reads up to ten messages per manual run. The only Gmail node reads messages. Relay simulates every label in memory, with no label setup or cloud model. Use a dedicated test mailbox. The n8n editor can display message contents and Google may request broader permissions than this workflow uses.
+
+1. Download the repository, open a terminal in its folder and install Node 22.13 or later. Run self-hosted n8n on this computer. Keep both tools private. You can use the prebuilt HTML and service directly.
+2. In n8n, follow [Google’s connection setup for self-hosted n8n](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/). Enable Gmail API, add your test account, copy the n8n redirect address into Google’s client settings and sign in using the credential in n8n. Check consent carefully.
+3. Generate a random secret of at least 32 characters in a password manager. Create an HTTP Header Auth credential in n8n with header name `X-Relay-Key`. Use that secret for its value.
+4. In a new PowerShell window in the repository, run the following and enter the same secret at the prompt.
+
+```powershell
+$secret = Read-Host 'Relay preview secret' -AsSecureString
+$env:RELAY_TOKEN = [System.Net.NetworkCredential]::new('', $secret).Password
+npm run gmail:preview
+```
+
+5. Import [04-gmail-preview.json](../exports/04-gmail-preview.json) into n8n. Choose your Gmail credential on **Read ten inbox messages**. Select the new header credential on **Reserve preview ID** and **Record simulated label**. Check that both point to 127.0.0.1 on port 4393. Keep execution saving disabled and leave the workflow unpublished.
+6. Open [the local preview](http://127.0.0.1:4393/). Check the heading says **Gmail preview**. Choose Assisted in Rules and save. In n8n select **Execute Workflow**. Refresh the preview. Inspect the short text and select a label. Only the local decision changes. Confirm that Gmail has no new labels. Run the workflow again and check Activity for skipped IDs.
+7. Stop the service with Ctrl+C, close the terminal and editor, and disconnect the test credential when done. This clears Relay’s preview records. Check n8n’s separate execution retention and never pin or share actual Gmail inputs.
+
+The remaining sections describe a separate live test that writes custom labels. You can stop here for the preview.
 
 ## Configuration
 
@@ -33,9 +54,9 @@ The service accepts distinct IDs matching `Label_` followed by digits. It cannot
 2. Import [02-gmail.json](../exports/02-gmail.json). Assign the same Gmail test credential to **New inbox mail**, **Add approved label** and **Remove prior Relay label**. Confirm the write operations are **Message → Add Label** and **Message → Remove Label**. The inputs are always one approved user label ID and the original provider message ID. [Gmail operations](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.gmail/message-operations/)
 3. Select Relay local for **Claim once**, **Validate and record**, **Lease one label** and **Verify and close**. These are HTTP Request nodes. Their URLs stay on 127.0.0.1 port 4392.
 4. In the Gmail workflow settings select **Relay | Failed run alert** explicitly as the Error workflow. Import can assign different IDs. Verify manual, success, error and progress execution saving are disabled. Never pin actual messages. The editor can show raw inputs during testing.
-5. Open [the Gmail review console](http://127.0.0.1:4392). Confirm the header says Gmail. The static HTML file and the server on port 4391 use synthetic data only.
+5. Open [the Gmail review console](http://127.0.0.1:4392). Confirm the header says Gmail. The static demo can also load your own examples. The service on port 4391 uses synthetic data only.
 
-Choose **Classification setup** in the local console. Start in Assisted or Manual mode on the test account. [Optional OpenRouter setup](openrouter.md) requires separate consent. Use Automatic to test confident delivery.
+Choose **Settings → Rules** in the local console. Start in Assisted or Manual mode on the test account. [Optional OpenRouter setup](openrouter.md) requires separate consent. Use Automatic to test confident delivery.
 
 ## Acceptance checklist
 

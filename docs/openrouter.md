@@ -16,7 +16,7 @@ $env:OPENROUTER_API_KEY = [System.Net.NetworkCredential]::new('', $secret).Passw
 node src/server.mjs
 ```
 
-1. Open [the sample console](http://127.0.0.1:4391) or [the Gmail console](http://127.0.0.1:4392). Choose **Classification setup** and **Assisted** for the first trial.
+1. Open [the sample console](http://127.0.0.1:4391) or [the Gmail console](http://127.0.0.1:4392). Choose **Settings → Rules** and **Assisted** for the first trial.
 2. Select **OpenRouter**. Review the consent text. If authorized, check it and choose **Test with one synthetic message**. A successful response reports the returned category and score. The test call is separate from mail intake.
 3. Save only if the test works and the data flow is acceptable. New messages use the selected classifier. Previously claimed IDs are never submitted again merely because settings changed.
 4. To disable external use, choose **Local ML** and save. Stop Relay and close the terminal that holds the secret. Restart without the external variables.

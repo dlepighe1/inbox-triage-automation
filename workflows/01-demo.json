@@ -7,7 +7,7 @@
       "name": "Start demo",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "id": "4049edd3-5723-4ad9-833b-ef1f2c4d2e31",
+      "id": "228b38f6-bcab-4829-897b-6716f825dbf4",
       "position": [
         -250,
         0
@@ -18,7 +18,7 @@
       "name": "9 samples + 1 replay",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "id": "a14196db-73f0-4c27-843d-b3111cac21fd",
+      "id": "2c38c000-f9b1-4d31-94ef-54a08f8d8b2c",
       "position": [
         0,
         0
@@ -43,7 +43,7 @@
       "name": "Claim once",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "id": "598ac44b-b4bd-4d49-ad26-fadffa3213b2",
+      "id": "2db931b5-ab83-492c-9a5e-b53a204d0313",
       "position": [
         250,
         0
@@ -71,7 +71,7 @@
       "name": "First delivery?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "id": "27e92ab1-8af4-4517-b9b0-c73cacaaa231",
+      "id": "989539d9-cfd6-4b2c-953f-631061b7f30b",
       "position": [
         500,
         0
@@ -86,7 +86,7 @@
           },
           "conditions": [
             {
-              "id": "361d40ea-f0e5-4e7f-b10f-a948490b0a04",
+              "id": "3f1993bd-a2bb-4842-95c8-2dd0ef106cba",
               "leftValue": "={{ String($json.accepted) }}",
               "rightValue": "true",
               "operator": {
@@ -104,7 +104,7 @@
       "name": "Skip duplicate",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
-      "id": "ae2260b2-5a54-4eeb-890b-ad8935762002",
+      "id": "347c16ed-dd6b-47f3-aab2-359abb7d7c80",
       "position": [
         750,
         180
@@ -115,7 +115,7 @@
       "name": "Score locally",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "id": "91e2bff3-a8fd-468b-9210-f049c76daa98",
+      "id": "897eeb7b-b963-4814-b231-3de638868f25",
       "position": [
         750,
         -100
@@ -128,7 +128,7 @@
       "name": "Validate and record",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "id": "097f6655-b5a3-4085-b5bc-3078d7f2ca1b",
+      "id": "30d7b9df-bf8a-40be-b217-dd10af1b14ef",
       "position": [
         1000,
         -100
@@ -156,7 +156,7 @@
       "name": "Needs review?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "id": "a62821f9-b65c-4b6d-84a1-9ca721e7c360",
+      "id": "88e0fabf-7a73-4a17-8326-27d1cab521d2",
       "position": [
         1250,
         -100
@@ -171,7 +171,7 @@
           },
           "conditions": [
             {
-              "id": "292e8ccb-f9bf-4ac7-bc51-28854c7ff9f1",
+              "id": "740a17e2-a6f6-4e55-83ec-54282e73d0e5",
               "leftValue": "={{ $json.status }}",
               "rightValue": "review",
               "operator": {
@@ -189,7 +189,7 @@
       "name": "Review queue",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
-      "id": "d9930461-6346-47df-809b-b52d45f57685",
+      "id": "9fc7a5ce-093a-4937-9caa-1d79f2cae86c",
       "position": [
         1500,
         -220
@@ -200,7 +200,7 @@
       "name": "Demo label recorded",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
-      "id": "9811cd5b-6ce5-47e5-beb4-bc2eb8d858da",
+      "id": "5325cded-e676-47d3-a7fa-02afa6f4eff0",
       "position": [
         1500,
         40
@@ -211,7 +211,7 @@
       "name": "Guide -250 -300",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "id": "cde3bb68-1794-4df7-8c35-966bf4964711",
+      "id": "6b57c98c-fee3-4198-8cf9-03b0ed40f18a",
       "position": [
         -250,
         -300
@@ -227,7 +227,7 @@
       "name": "Guide 670 -405",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "id": "c67d2387-ce61-438e-9813-97f9552611cb",
+      "id": "9341ed18-0a70-47e3-997b-95b98f162207",
       "position": [
         670,
         -405
