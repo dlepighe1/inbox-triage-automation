@@ -1,0 +1,602 @@
+[
+  {
+    "id": "R1",
+    "subject": "Security training",
+    "text": "Finish the assigned course within 24 hours.",
+    "truth": "Important"
+  },
+  {
+    "id": "R2",
+    "subject": "Payment receipt copy",
+    "text": "Could you send me a copy of my receipt?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R3",
+    "subject": "Urgent service update",
+    "text": "The outage has ended and no action is required.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R4",
+    "subject": "Purchase receipt",
+    "text": "Order placed today. Amount paid $53.25.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R5",
+    "subject": "Refund posted",
+    "text": "A credit has been applied to your balance.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R6",
+    "subject": "New arrivals",
+    "text": "Buy two shirts and get one free.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R7",
+    "subject": "Candidate question",
+    "text": "When are you available for a phone interview?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R8",
+    "subject": "Bank notice",
+    "text": "The new fee schedule takes effect in June.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R9",
+    "subject": "Your interview",
+    "text": "Please choose an interview slot before Wednesday.",
+    "truth": "Important"
+  },
+  {
+    "id": "R10",
+    "subject": "Refund confirmation",
+    "text": "The refund was processed to your original card.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R11",
+    "subject": "Flash deals",
+    "text": "Save on refurbished laptops today only.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R12",
+    "subject": "Donation acknowledgment",
+    "text": "We received your $20 donation. Keep this for your records.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R13",
+    "subject": "Offer discussion",
+    "text": "Can you review the offer and send any questions?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R14",
+    "subject": "Application received",
+    "text": "Your application is in review. No action needed.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R15",
+    "subject": "ASAP",
+    "text": "Please review the attached estimate as soon as possible.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R16",
+    "subject": "Taxi trip",
+    "text": "Receipt for the ride to the airport. Total charged $21.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R17",
+    "subject": "Rewards",
+    "text": "Earn bonus points with your next purchase.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R18",
+    "subject": "Weekend sale",
+    "text": "Shop this weekend for 40 percent off.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R19",
+    "subject": "Urgent favor",
+    "text": "Please check the dashboard when you have a minute.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R20",
+    "subject": "Save more",
+    "text": "Join our rewards program for exclusive deals.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R21",
+    "subject": "Missing files",
+    "text": "Could you send the two signed pages by 5pm?",
+    "truth": "Important"
+  },
+  {
+    "id": "R22",
+    "subject": "Order complete",
+    "text": "Your order total was $29 after the discount.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R23",
+    "subject": "Just for you",
+    "text": "Take an extra 15 percent off by Friday.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R24",
+    "subject": "Weekly digest",
+    "text": "Here are the highlights from our engineering team.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R25",
+    "subject": "Early access",
+    "text": "Shop the spring collection before the public launch.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R26",
+    "subject": "Final hours",
+    "text": "Our clearance ends at midnight. Shop now.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R27",
+    "subject": "Online payment",
+    "text": "Confirmation of a completed utility payment.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R28",
+    "subject": "Urgent offer",
+    "text": "Limited time sale on desk chairs.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R29",
+    "subject": "Thank you",
+    "text": "The bookstore charged $16.95 to your card.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R30",
+    "subject": "Your purchase",
+    "text": "Thank you for shopping at our sale. You paid $65.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R31",
+    "subject": "Approval pending",
+    "text": "Please approve the launch plan by Friday at 2 pm.",
+    "truth": "Important"
+  },
+  {
+    "id": "R32",
+    "subject": "Schedule update",
+    "text": "The training session is cancelled.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R33",
+    "subject": "Comments welcome",
+    "text": "Could you review the draft and share feedback?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R34",
+    "subject": "Transaction record",
+    "text": "Card payment approved for $5.20 at the cafe.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R35",
+    "subject": "Lunch next week",
+    "text": "Would you like to join us for lunch?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R36",
+    "subject": "Coupon inside",
+    "text": "Use this code to save on your first order.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R37",
+    "subject": "Flight change",
+    "text": "Your flight now departs at 6pm tomorrow.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R38",
+    "subject": "Clearance",
+    "text": "Last chance to shop our discounted winter jackets.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R39",
+    "subject": "Vendor form",
+    "text": "Please complete the supplier form when convenient.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R40",
+    "subject": "Contract renewal",
+    "text": "Please sign and return the vendor contract by tomorrow.",
+    "truth": "Important"
+  },
+  {
+    "id": "R41",
+    "subject": "Deposit posted",
+    "text": "A transfer of $80 has completed successfully.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R42",
+    "subject": "Anniversary promotion",
+    "text": "Shop the sale and save up to half price.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R43",
+    "subject": "Office access",
+    "text": "Please approve the badge renewal for the new analyst.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R44",
+    "subject": "Help with login",
+    "text": "Could you help me reset the account?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R45",
+    "subject": "Lunch count",
+    "text": "RSVP by midnight if you will attend.",
+    "truth": "Important"
+  },
+  {
+    "id": "R46",
+    "subject": "Subscription reminder",
+    "text": "Your plan will renew automatically next month.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R47",
+    "subject": "Group order",
+    "text": "Let me know what sandwich you want by eleven this morning.",
+    "truth": "Important"
+  },
+  {
+    "id": "R48",
+    "subject": "New resource",
+    "text": "A reference guide is now available in the shared drive.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R49",
+    "subject": "Room change",
+    "text": "The meeting moved to room 403.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R50",
+    "subject": "Invoice paid",
+    "text": "Your subscription invoice has been paid in full.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R51",
+    "subject": "Status report",
+    "text": "This week the team finished testing the upgrade.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R52",
+    "subject": "Your order",
+    "text": "Thank you for your purchase. Order 448 has been confirmed.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R53",
+    "subject": "Dinner receipt",
+    "text": "Total paid including gratuity was $33.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R54",
+    "subject": "Meet the new collection",
+    "text": "Explore our summer line and enjoy free shipping.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R55",
+    "subject": "Response required",
+    "text": "Please reply with the corrected figure by today.",
+    "truth": "Important"
+  },
+  {
+    "id": "R56",
+    "subject": "Exclusive offer",
+    "text": "Get a special discount on all running shoes.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R57",
+    "subject": "Office move",
+    "text": "Our new office is on the fourth floor.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R58",
+    "subject": "Final selections",
+    "text": "Send me your preference before the close of business on Friday.",
+    "truth": "Important"
+  },
+  {
+    "id": "R59",
+    "subject": "Site visit",
+    "text": "Please provide your badge number by 9am on the day of the visit.",
+    "truth": "Important"
+  },
+  {
+    "id": "R60",
+    "subject": "Expense report",
+    "text": "Please approve these travel costs before Monday.",
+    "truth": "Important"
+  },
+  {
+    "id": "R61",
+    "subject": "Train ticket",
+    "text": "Your ticket purchase was confirmed and payment captured.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R62",
+    "subject": "Logo file",
+    "text": "Can you send the high resolution version when you get a chance?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R63",
+    "subject": "Invoice inquiry",
+    "text": "Can you explain why this invoice includes shipping?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R64",
+    "subject": "Invitation",
+    "text": "Register for a free preview of our paid course.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R65",
+    "subject": "New login",
+    "text": "We noticed a sign in from a new device.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R66",
+    "subject": "Cart reminder",
+    "text": "Your items are waiting. Take 10 percent off.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R67",
+    "subject": "One last review",
+    "text": "Please review the slides by Tuesday so I can send them out.",
+    "truth": "Important"
+  },
+  {
+    "id": "R68",
+    "subject": "Members only",
+    "text": "Claim your free trial of our premium plan.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R69",
+    "subject": "Upgrade your plan",
+    "text": "Try premium free for one month.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R70",
+    "subject": "Year end",
+    "text": "We need your final headcount no later than March 15.",
+    "truth": "Important"
+  },
+  {
+    "id": "R71",
+    "subject": "Travel claim",
+    "text": "Please upload your receipts before Friday for this pay period.",
+    "truth": "Important"
+  },
+  {
+    "id": "R72",
+    "subject": "Community event",
+    "text": "The park cleanup starts at noon.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R73",
+    "subject": "Statement balance",
+    "text": "Please pay the balance due on April 10.",
+    "truth": "Important"
+  },
+  {
+    "id": "R74",
+    "subject": "Quarterly news",
+    "text": "The design team published a new style guide.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R75",
+    "subject": "System status",
+    "text": "The incident was resolved. Services are available again.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R76",
+    "subject": "Renewal complete",
+    "text": "Your membership payment was successful.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R77",
+    "subject": "Deadline extended",
+    "text": "The application window now closes on July 1. This is an announcement.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R78",
+    "subject": "Shift roster",
+    "text": "Can you confirm your Saturday shift by noon?",
+    "truth": "Important"
+  },
+  {
+    "id": "R79",
+    "subject": "Delivery location",
+    "text": "Reply with your preferred mailing address.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R80",
+    "subject": "Project update",
+    "text": "The launch is on track for next week.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R81",
+    "subject": "Account verification",
+    "text": "Complete your identity check before the 12 May cutoff.",
+    "truth": "Important"
+  },
+  {
+    "id": "R82",
+    "subject": "A question on the report",
+    "text": "Which segment does the blue line represent?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R83",
+    "subject": "Service bulletin",
+    "text": "The maintenance window will end by Friday.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R84",
+    "subject": "Room booking",
+    "text": "Please confirm whether we need a larger room by tomorrow.",
+    "truth": "Important"
+  },
+  {
+    "id": "R85",
+    "subject": "Call back",
+    "text": "Give me a call when you are free.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R86",
+    "subject": "Interview confirmed",
+    "text": "We have scheduled your interview for Tuesday. No reply is necessary.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R87",
+    "subject": "Reimbursement issued",
+    "text": "Your travel refund has been issued.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R88",
+    "subject": "Discount deadline",
+    "text": "Our optional upgrade offer ends tomorrow.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R89",
+    "subject": "Access expires",
+    "text": "Please submit your renewal request by Thursday to retain access.",
+    "truth": "Important"
+  },
+  {
+    "id": "R90",
+    "subject": "Launch decision",
+    "text": "Will you give me a yes or no by end of day?",
+    "truth": "Important"
+  },
+  {
+    "id": "R91",
+    "subject": "Design review",
+    "text": "I would appreciate your thoughts on the changes.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R92",
+    "subject": "A special gift",
+    "text": "Use your holiday coupon at checkout.",
+    "truth": "Promotions"
+  },
+  {
+    "id": "R93",
+    "subject": "New schedule",
+    "text": "Please check whether this conflicts with the team meeting.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R94",
+    "subject": "Meeting recording",
+    "text": "Would you share the recording with me?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R95",
+    "subject": "Access request",
+    "text": "Please add my name to the shared calendar.",
+    "truth": "Requests"
+  },
+  {
+    "id": "R96",
+    "subject": "Gym membership",
+    "text": "Monthly fee charged successfully.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R97",
+    "subject": "Payment received",
+    "text": "Your account was credited for the full payment.",
+    "truth": "Receipts"
+  },
+  {
+    "id": "R98",
+    "subject": "Backup contact",
+    "text": "Could you confirm who owns this project?",
+    "truth": "Requests"
+  },
+  {
+    "id": "R99",
+    "subject": "Package delivery",
+    "text": "Your package arrived at the front desk.",
+    "truth": "Updates"
+  },
+  {
+    "id": "R100",
+    "subject": "Store credit",
+    "text": "Your purchase was refunded as store credit.",
+    "truth": "Receipts"
+  }
+]

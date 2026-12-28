@@ -1,0 +1,946 @@
+{
+  "keyword": {
+    "important": 20,
+    "missed": 11,
+    "held": 0,
+    "importantWithoutImmediateAlert": 11,
+    "falseAlerts": 8,
+    "review": 0,
+    "automatic": 100,
+    "correctAutomatic": 64,
+    "apiCostUSDPer100": 0
+  },
+  "model": {
+    "important": 20,
+    "missed": 7,
+    "held": 0,
+    "importantWithoutImmediateAlert": 7,
+    "falseAlerts": 8,
+    "review": 0,
+    "automatic": 100,
+    "correctAutomatic": 77,
+    "apiCostUSDPer100": 0
+  },
+  "policy": {
+    "important": 20,
+    "missed": 0,
+    "held": 11,
+    "importantWithoutImmediateAlert": 11,
+    "falseAlerts": 0,
+    "review": 54,
+    "automatic": 46,
+    "correctAutomatic": 46,
+    "apiCostUSDPer100": 0
+  },
+  "rows": [
+    {
+      "id": "R1",
+      "truth": "Important",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.2,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R2",
+      "truth": "Requests",
+      "keyword": "Receipts",
+      "model": "Requests",
+      "confidence": 0.981,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R3",
+      "truth": "Updates",
+      "keyword": "Important",
+      "model": "Updates",
+      "confidence": 0.952,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R4",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.996,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R5",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.586,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R6",
+      "truth": "Promotions",
+      "keyword": "Updates",
+      "model": "Promotions",
+      "confidence": 0.703,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R7",
+      "truth": "Requests",
+      "keyword": "Updates",
+      "model": "Requests",
+      "confidence": 0.978,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R8",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.865,
+      "policy": "Updates",
+      "flag": ""
+    },
+    {
+      "id": "R9",
+      "truth": "Important",
+      "keyword": "Requests",
+      "model": "Important",
+      "confidence": 0.985,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R10",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.942,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R11",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.989,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R12",
+      "truth": "Receipts",
+      "keyword": "Updates",
+      "model": "Receipts",
+      "confidence": 0.459,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R13",
+      "truth": "Requests",
+      "keyword": "Promotions",
+      "model": "Requests",
+      "confidence": 0.991,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R14",
+      "truth": "Updates",
+      "keyword": "Requests",
+      "model": "Updates",
+      "confidence": 0.633,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R15",
+      "truth": "Requests",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.604,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R16",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.974,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R17",
+      "truth": "Promotions",
+      "keyword": "Receipts",
+      "model": "Promotions",
+      "confidence": 0.43,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R18",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.998,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R19",
+      "truth": "Requests",
+      "keyword": "Important",
+      "model": "Requests",
+      "confidence": 0.994,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R20",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.959,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R21",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Requests",
+      "confidence": 0.9,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R22",
+      "truth": "Receipts",
+      "keyword": "Promotions",
+      "model": "Receipts",
+      "confidence": 0.67,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R23",
+      "truth": "Promotions",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.435,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R24",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.951,
+      "policy": "Updates",
+      "flag": ""
+    },
+    {
+      "id": "R25",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.406,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R26",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.92,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R27",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.972,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R28",
+      "truth": "Promotions",
+      "keyword": "Important",
+      "model": "Promotions",
+      "confidence": 0.886,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R29",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.648,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R30",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.952,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R31",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.996,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R32",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.9,
+      "policy": "Updates",
+      "flag": ""
+    },
+    {
+      "id": "R33",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Requests",
+      "confidence": 0.999,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R34",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.757,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R35",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Requests",
+      "confidence": 0.813,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R36",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.989,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R37",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Promotions",
+      "confidence": 0.406,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R38",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.629,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R39",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Important",
+      "confidence": 0.601,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R40",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.999,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R41",
+      "truth": "Receipts",
+      "keyword": "Updates",
+      "model": "Receipts",
+      "confidence": 0.459,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R42",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.995,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R43",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Important",
+      "confidence": 0.841,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R44",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Requests",
+      "confidence": 0.998,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R45",
+      "truth": "Important",
+      "keyword": "Updates",
+      "model": "Requests",
+      "confidence": 0.479,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R46",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Receipts",
+      "confidence": 0.39,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R47",
+      "truth": "Important",
+      "keyword": "Updates",
+      "model": "Requests",
+      "confidence": 0.756,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R48",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Promotions",
+      "confidence": 0.45,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R49",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.989,
+      "policy": "Updates",
+      "flag": ""
+    },
+    {
+      "id": "R50",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.987,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R51",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.969,
+      "policy": "Updates",
+      "flag": ""
+    },
+    {
+      "id": "R52",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.988,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R53",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.988,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R54",
+      "truth": "Promotions",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.465,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R55",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.998,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R56",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.998,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R57",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.559,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R58",
+      "truth": "Important",
+      "keyword": "Requests",
+      "model": "Requests",
+      "confidence": 0.577,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R59",
+      "truth": "Important",
+      "keyword": "Requests",
+      "model": "Important",
+      "confidence": 0.962,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R60",
+      "truth": "Important",
+      "keyword": "Requests",
+      "model": "Important",
+      "confidence": 0.992,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R61",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.982,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R62",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Requests",
+      "confidence": 0.996,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R63",
+      "truth": "Requests",
+      "keyword": "Receipts",
+      "model": "Requests",
+      "confidence": 0.887,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R64",
+      "truth": "Promotions",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.599,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R65",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.404,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R66",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.854,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R67",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.594,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R68",
+      "truth": "Promotions",
+      "keyword": "Updates",
+      "model": "Promotions",
+      "confidence": 0.859,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R69",
+      "truth": "Promotions",
+      "keyword": "Updates",
+      "model": "Promotions",
+      "confidence": 0.679,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R70",
+      "truth": "Important",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.432,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R71",
+      "truth": "Important",
+      "keyword": "Requests",
+      "model": "Important",
+      "confidence": 0.985,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R72",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.47,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R73",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.642,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R74",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.958,
+      "policy": "Updates",
+      "flag": ""
+    },
+    {
+      "id": "R75",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.559,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R76",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.856,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R77",
+      "truth": "Updates",
+      "keyword": "Important",
+      "model": "Promotions",
+      "confidence": 0.467,
+      "policy": null,
+      "flag": "Check possible deadline"
+    },
+    {
+      "id": "R78",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.593,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R79",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Updates",
+      "confidence": 0.47,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R80",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.992,
+      "policy": "Updates",
+      "flag": ""
+    },
+    {
+      "id": "R81",
+      "truth": "Important",
+      "keyword": "Updates",
+      "model": "Important",
+      "confidence": 0.61,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R82",
+      "truth": "Requests",
+      "keyword": "Updates",
+      "model": "Requests",
+      "confidence": 0.635,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R83",
+      "truth": "Updates",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.737,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R84",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.997,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R85",
+      "truth": "Requests",
+      "keyword": "Updates",
+      "model": "Requests",
+      "confidence": 0.987,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R86",
+      "truth": "Updates",
+      "keyword": "Requests",
+      "model": "Important",
+      "confidence": 0.616,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R87",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.828,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R88",
+      "truth": "Promotions",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.627,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R89",
+      "truth": "Important",
+      "keyword": "Important",
+      "model": "Important",
+      "confidence": 0.995,
+      "policy": "Important",
+      "flag": ""
+    },
+    {
+      "id": "R90",
+      "truth": "Important",
+      "keyword": "Updates",
+      "model": "Requests",
+      "confidence": 0.737,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R91",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Requests",
+      "confidence": 0.951,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R92",
+      "truth": "Promotions",
+      "keyword": "Promotions",
+      "model": "Promotions",
+      "confidence": 0.91,
+      "policy": "Promotions",
+      "flag": ""
+    },
+    {
+      "id": "R93",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Updates",
+      "confidence": 0.964,
+      "policy": null,
+      "flag": "Check requested action"
+    },
+    {
+      "id": "R94",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Requests",
+      "confidence": 0.994,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R95",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Important",
+      "confidence": 0.575,
+      "policy": null,
+      "flag": "Check action and deadline"
+    },
+    {
+      "id": "R96",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.459,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R97",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.972,
+      "policy": "Receipts",
+      "flag": ""
+    },
+    {
+      "id": "R98",
+      "truth": "Requests",
+      "keyword": "Requests",
+      "model": "Requests",
+      "confidence": 0.967,
+      "policy": "Requests",
+      "flag": ""
+    },
+    {
+      "id": "R99",
+      "truth": "Updates",
+      "keyword": "Updates",
+      "model": "Updates",
+      "confidence": 0.2,
+      "policy": null,
+      "flag": "Low confidence"
+    },
+    {
+      "id": "R100",
+      "truth": "Receipts",
+      "keyword": "Receipts",
+      "model": "Receipts",
+      "confidence": 0.569,
+      "policy": null,
+      "flag": "Low confidence"
+    }
+  ],
+  "timing": {
+    "manualSeconds": 20,
+    "reviewSeconds": 25,
+    "source": "Illustration only. Both times assumed.",
+    "estimatedMinutesSavedPer100": 10.83
+  },
+  "provenance": "Assistant-authored synthetic examples and reference categories, not human ground truth.",
+  "dataset": "fc84fb5b75bd805c81b6c9d00bc783e1bdf5a971cb11910d23dc7e43673ab516",
+  "size": 100
+}

@@ -1,0 +1,13 @@
+node_modules/
+.local/
+tmp/
+*.db*
+*.sqlite*
+.env*
+*.log
+__pycache__/
+*.zip
+*human-label*.json
+*human-result*.json
+output/initial-export/
+docs/portfolio.md

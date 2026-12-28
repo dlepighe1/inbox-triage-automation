@@ -1,0 +1,262 @@
+{
+  "summary": {
+    "size": 25,
+    "correct": 21,
+    "automatic": 15,
+    "automaticCorrect": 15,
+    "review": 10,
+    "importantMissed": 0
+  },
+  "rows": [
+    {
+      "expected": "Important",
+      "text": "Please send a signed contract by Friday at 3pm.",
+      "category": "Important",
+      "confidence": 0.992,
+      "reason": "Strongest cues for Important: by, please, contract.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Important",
+      "text": "Can you approve our new headcount before Monday?",
+      "category": "Requests",
+      "confidence": 0.616,
+      "reason": "Strongest cues for Requests: can, you.",
+      "flag": "Check possible deadline",
+      "auto": false,
+      "correct": false
+    },
+    {
+      "expected": "Important",
+      "text": "Please confirm the panel interview by tomorrow afternoon.",
+      "category": "Important",
+      "confidence": 0.999,
+      "reason": "Strongest cues for Important: by, confirm, tomorrow.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Important",
+      "text": "Reimbursement request. Upload receipts no later than 11am.",
+      "category": "Updates",
+      "confidence": 0.347,
+      "reason": "Strongest cues for Updates: no.",
+      "flag": "Check possible deadline",
+      "auto": false,
+      "correct": false
+    },
+    {
+      "expected": "Important",
+      "text": "Could you submit your travel report by Wednesday?",
+      "category": "Requests",
+      "confidence": 0.576,
+      "reason": "Strongest cues for Requests: could, you.",
+      "flag": "Check possible deadline",
+      "auto": false,
+      "correct": false
+    },
+    {
+      "expected": "Requests",
+      "text": "Could you give me feedback on the homepage design?",
+      "category": "Requests",
+      "confidence": 0.999,
+      "reason": "Strongest cues for Requests: could, me, you.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Requests",
+      "text": "Please share your availability for an introductory call.",
+      "category": "Requests",
+      "confidence": 0.806,
+      "reason": "Strongest cues for Requests: share, availability.",
+      "flag": "Low confidence",
+      "auto": false,
+      "correct": true
+    },
+    {
+      "expected": "Requests",
+      "text": "Do you have the final numbers handy?",
+      "category": "Requests",
+      "confidence": 0.889,
+      "reason": "Strongest cues for Requests: you, have.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Requests",
+      "text": "Can you send a short summary of the customer interview?",
+      "category": "Requests",
+      "confidence": 0.983,
+      "reason": "Strongest cues for Requests: can, you, send.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Requests",
+      "text": "Please review the attached agreement when convenient.",
+      "category": "Requests",
+      "confidence": 0.89,
+      "reason": "Strongest cues for Requests: when, convenient, review.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Updates",
+      "text": "Location changed. The meeting moved to the north building.",
+      "category": "Updates",
+      "confidence": 0.989,
+      "reason": "Strongest cues for Updates: location, meeting, moved.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Updates",
+      "text": "Our monthly progress update is available.",
+      "category": "Updates",
+      "confidence": 0.926,
+      "reason": "Strongest cues for Updates: progress, update.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Updates",
+      "text": "The train will depart from platform twelve.",
+      "category": "Updates",
+      "confidence": 0.2,
+      "reason": "No distinctive cues. Check the original message.",
+      "flag": "Low confidence",
+      "auto": false,
+      "correct": true
+    },
+    {
+      "expected": "Updates",
+      "text": "Service maintenance is complete and the dashboard is online.",
+      "category": "Updates",
+      "confidence": 0.831,
+      "reason": "Strongest cues for Updates: service, maintenance.",
+      "flag": "Low confidence",
+      "auto": false,
+      "correct": true
+    },
+    {
+      "expected": "Updates",
+      "text": "The team completed the launch on schedule.",
+      "category": "Updates",
+      "confidence": 0.918,
+      "reason": "Strongest cues for Updates: team, schedule, launch.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Receipts",
+      "text": "We received your rent payment. Paid in full.",
+      "category": "Receipts",
+      "confidence": 0.996,
+      "reason": "Strongest cues for Receipts: payment, paid, received.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Receipts",
+      "text": "Your card was charged for this order. See your receipt below.",
+      "category": "Receipts",
+      "confidence": 0.972,
+      "reason": "Strongest cues for Receipts: receipt, charged, order.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Receipts",
+      "text": "Thank you for renewing. Your subscription payment was successful.",
+      "category": "Receipts",
+      "confidence": 0.987,
+      "reason": "Strongest cues for Receipts: payment, thank, subscription.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Receipts",
+      "text": "Your refund of $12.95 has been issued.",
+      "category": "Receipts",
+      "confidence": 0.828,
+      "reason": "Strongest cues for Receipts: refund, issued.",
+      "flag": "Low confidence",
+      "auto": false,
+      "correct": true
+    },
+    {
+      "expected": "Receipts",
+      "text": "Order confirmed. Thanks for your purchase at the bookstore.",
+      "category": "Receipts",
+      "confidence": 0.983,
+      "reason": "Strongest cues for Receipts: confirmed, thanks, order.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Promotions",
+      "text": "Flash sale. Save 20 percent on your next purchase.",
+      "category": "Promotions",
+      "confidence": 0.997,
+      "reason": "Strongest cues for Promotions: sale, save, percent.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    },
+    {
+      "expected": "Promotions",
+      "text": "You are invited to try our free trial.",
+      "category": "Promotions",
+      "confidence": 0.523,
+      "reason": "Strongest cues for Promotions: try, free, trial.",
+      "flag": "Low confidence",
+      "auto": false,
+      "correct": true
+    },
+    {
+      "expected": "Promotions",
+      "text": "Shop exclusive holiday deals before Friday.",
+      "category": "Promotions",
+      "confidence": 0.863,
+      "reason": "Strongest cues for Promotions: shop, exclusive, deals.",
+      "flag": "Check possible deadline",
+      "auto": false,
+      "correct": true
+    },
+    {
+      "expected": "Promotions",
+      "text": "Half price on everything in our online store.",
+      "category": "Updates",
+      "confidence": 0.2,
+      "reason": "No distinctive cues. Check the original message.",
+      "flag": "Low confidence",
+      "auto": false,
+      "correct": false
+    },
+    {
+      "expected": "Promotions",
+      "text": "Use this coupon to get a special discount.",
+      "category": "Promotions",
+      "confidence": 0.997,
+      "reason": "Strongest cues for Promotions: get, discount, special.",
+      "flag": "",
+      "auto": true,
+      "correct": true
+    }
+  ]
+}

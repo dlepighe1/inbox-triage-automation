@@ -1,0 +1,598 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T22:58:18.633Z",
+  "title": "Relay design system",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Mint teal",
+        "tonalRamp": [
+          "oklch(15% 0.10647 177.64)",
+          "oklch(26% 0.10647 177.64)",
+          "oklch(38% 0.10647 177.64)",
+          "oklch(49% 0.10647 177.64)",
+          "oklch(61% 0.10647 177.64)",
+          "oklch(72% 0.10647 177.64)",
+          "oklch(84% 0.10647 177.64)",
+          "oklch(95% 0.10647 177.64)"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Action mint",
+        "tonalRamp": [
+          "oklch(15% 0.09911 177.95)",
+          "oklch(26% 0.09911 177.95)",
+          "oklch(38% 0.09911 177.95)",
+          "oklch(49% 0.09911 177.95)",
+          "oklch(61% 0.09911 177.95)",
+          "oklch(72% 0.09911 177.95)",
+          "oklch(84% 0.09911 177.95)",
+          "oklch(95% 0.09911 177.95)"
+        ]
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "Pale mint",
+        "tonalRamp": [
+          "oklch(15% 0.08448 179.24)",
+          "oklch(26% 0.08448 179.24)",
+          "oklch(38% 0.08448 179.24)",
+          "oklch(49% 0.08448 179.24)",
+          "oklch(61% 0.08448 179.24)",
+          "oklch(72% 0.08448 179.24)",
+          "oklch(84% 0.08448 179.24)",
+          "oklch(95% 0.08448 179.24)"
+        ]
+      },
+      "action-ink": {
+        "role": "neutral",
+        "displayName": "Dark teal",
+        "tonalRamp": [
+          "oklch(15% 0.04132 216.25)",
+          "oklch(26% 0.04132 216.25)",
+          "oklch(38% 0.04132 216.25)",
+          "oklch(49% 0.04132 216.25)",
+          "oklch(61% 0.04132 216.25)",
+          "oklch(72% 0.04132 216.25)",
+          "oklch(84% 0.04132 216.25)",
+          "oklch(95% 0.04132 216.25)"
+        ]
+      },
+      "action-ink-hover": {
+        "role": "neutral",
+        "displayName": "Deep teal",
+        "tonalRamp": [
+          "oklch(15% 0.04260 215.54)",
+          "oklch(26% 0.04260 215.54)",
+          "oklch(38% 0.04260 215.54)",
+          "oklch(49% 0.04260 215.54)",
+          "oklch(61% 0.04260 215.54)",
+          "oklch(72% 0.04260 215.54)",
+          "oklch(84% 0.04260 215.54)",
+          "oklch(95% 0.04260 215.54)"
+        ]
+      },
+      "selected": {
+        "role": "primary",
+        "displayName": "Selected tint",
+        "tonalRamp": [
+          "oklch(15% 0.07153 185.20 / 0.10980)",
+          "oklch(26% 0.07153 185.20 / 0.10980)",
+          "oklch(38% 0.07153 185.20 / 0.10980)",
+          "oklch(49% 0.07153 185.20 / 0.10980)",
+          "oklch(61% 0.07153 185.20 / 0.10980)",
+          "oklch(72% 0.07153 185.20 / 0.10980)",
+          "oklch(84% 0.07153 185.20 / 0.10980)",
+          "oklch(95% 0.07153 185.20 / 0.10980)"
+        ]
+      },
+      "label-ink": {
+        "role": "primary",
+        "displayName": "Label mint",
+        "tonalRamp": [
+          "oklch(15% 0.07352 179.97)",
+          "oklch(26% 0.07352 179.97)",
+          "oklch(38% 0.07352 179.97)",
+          "oklch(49% 0.07352 179.97)",
+          "oklch(61% 0.07352 179.97)",
+          "oklch(72% 0.07352 179.97)",
+          "oklch(84% 0.07352 179.97)",
+          "oklch(95% 0.07352 179.97)"
+        ]
+      },
+      "label-fill": {
+        "role": "primary",
+        "displayName": "Label tint",
+        "tonalRamp": [
+          "oklch(15% 0.11325 176.67 / 0.12157)",
+          "oklch(26% 0.11325 176.67 / 0.12157)",
+          "oklch(38% 0.11325 176.67 / 0.12157)",
+          "oklch(49% 0.11325 176.67 / 0.12157)",
+          "oklch(61% 0.11325 176.67 / 0.12157)",
+          "oklch(72% 0.11325 176.67 / 0.12157)",
+          "oklch(84% 0.11325 176.67 / 0.12157)",
+          "oklch(95% 0.11325 176.67 / 0.12157)"
+        ]
+      },
+      "review-ink": {
+        "role": "secondary",
+        "displayName": "Amber",
+        "tonalRamp": [
+          "oklch(15% 0.09081 80.85)",
+          "oklch(26% 0.09081 80.85)",
+          "oklch(38% 0.09081 80.85)",
+          "oklch(49% 0.09081 80.85)",
+          "oklch(61% 0.09081 80.85)",
+          "oklch(72% 0.09081 80.85)",
+          "oklch(84% 0.09081 80.85)",
+          "oklch(95% 0.09081 80.85)"
+        ]
+      },
+      "review-fill": {
+        "role": "secondary",
+        "displayName": "Review tint",
+        "tonalRamp": [
+          "oklch(15% 0.11384 71.54 / 0.12549)",
+          "oklch(26% 0.11384 71.54 / 0.12549)",
+          "oklch(38% 0.11384 71.54 / 0.12549)",
+          "oklch(49% 0.11384 71.54 / 0.12549)",
+          "oklch(61% 0.11384 71.54 / 0.12549)",
+          "oklch(72% 0.11384 71.54 / 0.12549)",
+          "oklch(84% 0.11384 71.54 / 0.12549)",
+          "oklch(95% 0.11384 71.54 / 0.12549)"
+        ]
+      },
+      "risk-ink": {
+        "role": "secondary",
+        "displayName": "Coral",
+        "tonalRamp": [
+          "oklch(15% 0.08452 32.43)",
+          "oklch(26% 0.08452 32.43)",
+          "oklch(38% 0.08452 32.43)",
+          "oklch(49% 0.08452 32.43)",
+          "oklch(61% 0.08452 32.43)",
+          "oklch(72% 0.08452 32.43)",
+          "oklch(84% 0.08452 32.43)",
+          "oklch(95% 0.08452 32.43)"
+        ]
+      },
+      "risk-fill": {
+        "role": "secondary",
+        "displayName": "Safety tint",
+        "tonalRamp": [
+          "oklch(15% 0.15413 35.40 / 0.12941)",
+          "oklch(26% 0.15413 35.40 / 0.12941)",
+          "oklch(38% 0.15413 35.40 / 0.12941)",
+          "oklch(49% 0.15413 35.40 / 0.12941)",
+          "oklch(61% 0.15413 35.40 / 0.12941)",
+          "oklch(72% 0.15413 35.40 / 0.12941)",
+          "oklch(84% 0.15413 35.40 / 0.12941)",
+          "oklch(95% 0.15413 35.40 / 0.12941)"
+        ]
+      },
+      "important-ink": {
+        "role": "tertiary",
+        "displayName": "Periwinkle",
+        "tonalRamp": [
+          "oklch(15% 0.04344 266.89)",
+          "oklch(26% 0.04344 266.89)",
+          "oklch(38% 0.04344 266.89)",
+          "oklch(49% 0.04344 266.89)",
+          "oklch(61% 0.04344 266.89)",
+          "oklch(72% 0.04344 266.89)",
+          "oklch(84% 0.04344 266.89)",
+          "oklch(95% 0.04344 266.89)"
+        ]
+      },
+      "important-fill": {
+        "role": "tertiary",
+        "displayName": "Important tint",
+        "tonalRamp": [
+          "oklch(15% 0.08878 270.97 / 0.13333)",
+          "oklch(26% 0.08878 270.97 / 0.13333)",
+          "oklch(38% 0.08878 270.97 / 0.13333)",
+          "oklch(49% 0.08878 270.97 / 0.13333)",
+          "oklch(61% 0.08878 270.97 / 0.13333)",
+          "oklch(72% 0.08878 270.97 / 0.13333)",
+          "oklch(84% 0.08878 270.97 / 0.13333)",
+          "oklch(95% 0.08878 270.97 / 0.13333)"
+        ]
+      },
+      "navy": {
+        "role": "neutral",
+        "displayName": "Deep navy",
+        "tonalRamp": [
+          "oklch(15% 0.04067 252.41)",
+          "oklch(26% 0.04067 252.41)",
+          "oklch(38% 0.04067 252.41)",
+          "oklch(49% 0.04067 252.41)",
+          "oklch(61% 0.04067 252.41)",
+          "oklch(72% 0.04067 252.41)",
+          "oklch(84% 0.04067 252.41)",
+          "oklch(95% 0.04067 252.41)"
+        ]
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Header glass",
+        "tonalRamp": [
+          "oklch(15% 0.04873 257.85 / 0.61961)",
+          "oklch(26% 0.04873 257.85 / 0.61961)",
+          "oklch(38% 0.04873 257.85 / 0.61961)",
+          "oklch(49% 0.04873 257.85 / 0.61961)",
+          "oklch(61% 0.04873 257.85 / 0.61961)",
+          "oklch(72% 0.04873 257.85 / 0.61961)",
+          "oklch(84% 0.04873 257.85 / 0.61961)",
+          "oklch(95% 0.04873 257.85 / 0.61961)"
+        ]
+      },
+      "list": {
+        "role": "neutral",
+        "displayName": "Mailbox glass",
+        "tonalRamp": [
+          "oklch(15% 0.04992 252.60 / 0.52941)",
+          "oklch(26% 0.04992 252.60 / 0.52941)",
+          "oklch(38% 0.04992 252.60 / 0.52941)",
+          "oklch(49% 0.04992 252.60 / 0.52941)",
+          "oklch(61% 0.04992 252.60 / 0.52941)",
+          "oklch(72% 0.04992 252.60 / 0.52941)",
+          "oklch(84% 0.04992 252.60 / 0.52941)",
+          "oklch(95% 0.04992 252.60 / 0.52941)"
+        ]
+      },
+      "opaque": {
+        "role": "neutral",
+        "displayName": "Solid navy",
+        "tonalRamp": [
+          "oklch(15% 0.05210 250.38)",
+          "oklch(26% 0.05210 250.38)",
+          "oklch(38% 0.05210 250.38)",
+          "oklch(49% 0.05210 250.38)",
+          "oklch(61% 0.05210 250.38)",
+          "oklch(72% 0.05210 250.38)",
+          "oklch(84% 0.05210 250.38)",
+          "oklch(95% 0.05210 250.38)"
+        ]
+      },
+      "dialog": {
+        "role": "neutral",
+        "displayName": "Dialog navy",
+        "tonalRamp": [
+          "oklch(15% 0.05101 248.41 / 0.96863)",
+          "oklch(26% 0.05101 248.41 / 0.96863)",
+          "oklch(38% 0.05101 248.41 / 0.96863)",
+          "oklch(49% 0.05101 248.41 / 0.96863)",
+          "oklch(61% 0.05101 248.41 / 0.96863)",
+          "oklch(72% 0.05101 248.41 / 0.96863)",
+          "oklch(84% 0.05101 248.41 / 0.96863)",
+          "oklch(95% 0.05101 248.41 / 0.96863)"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Secondary button",
+        "tonalRamp": [
+          "oklch(15% 0.05045 241.49 / 0.65882)",
+          "oklch(26% 0.05045 241.49 / 0.65882)",
+          "oklch(38% 0.05045 241.49 / 0.65882)",
+          "oklch(49% 0.05045 241.49 / 0.65882)",
+          "oklch(61% 0.05045 241.49 / 0.65882)",
+          "oklch(72% 0.05045 241.49 / 0.65882)",
+          "oklch(84% 0.05045 241.49 / 0.65882)",
+          "oklch(95% 0.05045 241.49 / 0.65882)"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field inset",
+        "tonalRamp": [
+          "oklch(15% 0.03852 253.34 / 0.34902)",
+          "oklch(26% 0.03852 253.34 / 0.34902)",
+          "oklch(38% 0.03852 253.34 / 0.34902)",
+          "oklch(49% 0.03852 253.34 / 0.34902)",
+          "oklch(61% 0.03852 253.34 / 0.34902)",
+          "oklch(72% 0.03852 253.34 / 0.34902)",
+          "oklch(84% 0.03852 253.34 / 0.34902)",
+          "oklch(95% 0.03852 253.34 / 0.34902)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ice white",
+        "tonalRamp": [
+          "oklch(15% 0.00791 253.85)",
+          "oklch(26% 0.00791 253.85)",
+          "oklch(38% 0.00791 253.85)",
+          "oklch(49% 0.00791 253.85)",
+          "oklch(61% 0.00791 253.85)",
+          "oklch(72% 0.00791 253.85)",
+          "oklch(84% 0.00791 253.85)",
+          "oklch(95% 0.00791 253.85)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Blue grey",
+        "tonalRamp": [
+          "oklch(15% 0.03138 245.16)",
+          "oklch(26% 0.03138 245.16)",
+          "oklch(38% 0.03138 245.16)",
+          "oklch(49% 0.03138 245.16)",
+          "oklch(61% 0.03138 245.16)",
+          "oklch(72% 0.03138 245.16)",
+          "oklch(84% 0.03138 245.16)",
+          "oklch(95% 0.03138 245.16)"
+        ]
+      },
+      "message": {
+        "role": "neutral",
+        "displayName": "Pale blue",
+        "tonalRamp": [
+          "oklch(15% 0.01865 242.97)",
+          "oklch(26% 0.01865 242.97)",
+          "oklch(38% 0.01865 242.97)",
+          "oklch(49% 0.01865 242.97)",
+          "oklch(61% 0.01865 242.97)",
+          "oklch(72% 0.01865 242.97)",
+          "oklch(84% 0.01865 242.97)",
+          "oklch(95% 0.01865 242.97)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "tonalRamp": [
+          "oklch(15% 0.02979 220.57 / 0.15294)",
+          "oklch(26% 0.02979 220.57 / 0.15294)",
+          "oklch(38% 0.02979 220.57 / 0.15294)",
+          "oklch(49% 0.02979 220.57 / 0.15294)",
+          "oklch(61% 0.02979 220.57 / 0.15294)",
+          "oklch(72% 0.02979 220.57 / 0.15294)",
+          "oklch(84% 0.02979 220.57 / 0.15294)",
+          "oklch(95% 0.02979 220.57 / 0.15294)"
+        ]
+      },
+      "sub": {
+        "role": "neutral",
+        "displayName": "Utility tint",
+        "tonalRamp": [
+          "oklch(15% 0.01343 226.56 / 0.06275)",
+          "oklch(26% 0.01343 226.56 / 0.06275)",
+          "oklch(38% 0.01343 226.56 / 0.06275)",
+          "oklch(49% 0.01343 226.56 / 0.06275)",
+          "oklch(61% 0.01343 226.56 / 0.06275)",
+          "oklch(72% 0.01343 226.56 / 0.06275)",
+          "oklch(84% 0.01343 226.56 / 0.06275)",
+          "oklch(95% 0.01343 226.56 / 0.06275)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Message subject"
+      },
+      "result": {
+        "displayName": "Result",
+        "purpose": "Suggested category"
+      },
+      "message": {
+        "displayName": "Message",
+        "purpose": "Message text"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default interface text"
+      },
+      "sender": {
+        "displayName": "Sender",
+        "purpose": "Sender in the mail list"
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Navigation and standard actions"
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Primary action"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels"
+      },
+      "filter": {
+        "displayName": "Filter",
+        "purpose": "Inbox filters"
+      },
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Subject preview and supporting text"
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Status and category badges"
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass",
+        "value": "inset 0 1px #e2faff36,inset 0 0 0 1px #daffff22,0 15px 48px #03101c24",
+        "purpose": "Header, panels and dialogs"
+      },
+      {
+        "name": "primary",
+        "value": "inset 0 1px 0 #ffffffa1,0 6px 14px #05162929",
+        "purpose": "Main action"
+      },
+      {
+        "name": "selection",
+        "value": "inset 0 0 0 1px #acfff523",
+        "purpose": "Current navigation and filter"
+      },
+      {
+        "name": "row",
+        "value": "inset 0 0 0 1px #88f4dc62",
+        "purpose": "Selected message"
+      },
+      {
+        "name": "field",
+        "value": "inset 0 0 0 1px #d6eef837",
+        "purpose": "Inputs and search"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Shared easing"
+      },
+      {
+        "name": "reader",
+        "value": "420ms",
+        "purpose": "Message reveal"
+      },
+      {
+        "name": "dialog",
+        "value": "320ms",
+        "purpose": "Dialog reveal"
+      },
+      {
+        "name": "fill",
+        "value": "600ms",
+        "purpose": "Confidence bar"
+      },
+      {
+        "name": "notice",
+        "value": "260ms",
+        "purpose": "Notice entry and exit"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1080px"
+      },
+      {
+        "name": "single-pane",
+        "value": "799px"
+      },
+      {
+        "name": "stacked-controls",
+        "value": "540px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Save label",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Commit a decision in the offline demo.",
+      "html": "<!-- Tabler icons in this collection\nMIT License\n\nCopyright (c) 2020-2026 Paweł Kuna\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n-->\n<button type=\"button\" class=\"ds-save\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M5 12l5 5l10 -10\" /> </svg>Save label</button>",
+      "css": ".ds-save{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:9px;min-height:44px;padding:0 17px;border:none;border-radius:10px;font:600 14px/1.5 DM,system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s,transform .27s var(--ease,cubic-bezier(.16,1,.3,1));background:#8cefd9;color:#082b33;font-weight:710;box-shadow:inset 0 1px 0 #ffffffa1,0 6px 14px #05162929}.ds-save svg{width:19px;height:19px;flex-shrink:0;transition:transform .45s var(--ease,cubic-bezier(.16,1,.3,1))}.ds-save:enabled:hover{color:#062b33;background:#acffed;transform:translateY(-1px)}.ds-save:active{transform:scale(.97)}.ds-save:disabled{opacity:.55;cursor:default}.ds-save:focus-visible{outline:3px solid var(--a,#88f4dc);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-save,.ds-save svg{transition:none}}"
+    },
+    {
+      "name": "Edit label",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Reopen a saved decision.",
+      "html": "<button type=\"button\" class=\"ds-edit\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" /> <path d=\"M13.5 6.5l4 4\" /> </svg>Edit label</button>",
+      "css": ".ds-edit{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:9px;min-height:44px;padding:0 17px;border:none;border-radius:10px;font:600 14px/1.5 DM,system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s,transform .27s var(--ease,cubic-bezier(.16,1,.3,1));background:#122f43a8;color:var(--ink,#f6faff);box-shadow:inset 0 0 0 1px var(--line,#dcf6ff27)}.ds-edit svg{width:19px;height:19px;flex-shrink:0;transition:transform .45s var(--ease,cubic-bezier(.16,1,.3,1))}.ds-edit:enabled:hover{color:var(--a,#88f4dc)}.ds-edit:active{transform:scale(.97)}.ds-edit:disabled{opacity:.55;cursor:default}.ds-edit:focus-visible{outline:3px solid var(--a,#88f4dc);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-edit,.ds-edit svg{transition:none}}"
+    },
+    {
+      "name": "Classification setup",
+      "kind": "button",
+      "refersTo": "button-utility",
+      "description": "Open classification settings from the header.",
+      "html": "<button type=\"button\" class=\"ds-setup\" aria-label=\"Classification setup\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065\" /> <path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /> </svg></button>",
+      "css": ".ds-setup{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:9px;min-height:44px;padding:0 17px;border:none;border-radius:10px;font:600 14px/1.5 DM,system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s,transform .27s var(--ease,cubic-bezier(.16,1,.3,1));background:var(--sub,#effaff10);color:var(--ink,#f6faff);min-height:39px;width:39px;padding:0}.ds-setup svg{width:19px;height:19px;flex-shrink:0;transition:transform .45s var(--ease,cubic-bezier(.16,1,.3,1))}.ds-setup:enabled:hover{color:var(--a,#88f4dc)}.ds-setup:active{transform:scale(.97)}.ds-setup:disabled{opacity:.55;cursor:default}.ds-setup:focus-visible{outline:3px solid var(--a,#88f4dc);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-setup,.ds-setup svg{transition:none}}.ds-setup:hover svg{transform:rotate(58deg)}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-current",
+      "description": "Keep Inbox, Activity and Alerts in view.",
+      "html": "<nav class=\"ds-nav\"><button type=\"button\" aria-current=\"page\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\" /> <path d=\"M4 13h3l3 3h4l3 -3h3\" /> </svg>Inbox</button><button type=\"button\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M12 7v5l3 3\" /> <path d=\"M13 20.94a9 9 0 1 0 -4.087 -.49\" /> <path d=\"M4 21h5v-5\" /> </svg>Activity</button><button type=\"button\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\" /> <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" /> </svg>Alerts</button></nav>",
+      "css": ".ds-nav{display:flex;gap:6px;flex-wrap:wrap}.ds-nav button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:9px;min-height:44px;padding:0 17px;border:none;border-radius:10px;font:600 14px/1.5 DM,system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s,transform .27s var(--ease,cubic-bezier(.16,1,.3,1));background:transparent;color:#ccdeeb;min-height:39px}.ds-nav button svg{width:19px;height:19px;flex-shrink:0;transition:transform .45s var(--ease,cubic-bezier(.16,1,.3,1))}.ds-nav button:enabled:hover{color:var(--a,#88f4dc)}.ds-nav button:active{transform:scale(.97)}.ds-nav button:disabled{opacity:.55;cursor:default}.ds-nav button:focus-visible{outline:3px solid var(--a,#88f4dc);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-nav button,.ds-nav button svg{transition:none}}.ds-nav button[aria-current]{color:var(--a,#88f4dc);background:#b6fdf31c;box-shadow:inset 0 0 0 1px #acfff523}@media(max-width:540px){.ds-nav button{font-size:12px;padding:0 4px;gap:5px}.ds-nav svg{width:15px}}"
+    },
+    {
+      "name": "Mailbox filters",
+      "kind": "nav",
+      "refersTo": "filter-selected",
+      "description": "All mail is the initial view.",
+      "html": "<div class=\"ds-filters\"><button type=\"button\" aria-pressed=\"true\">All mail</button><button type=\"button\" aria-pressed=\"false\">Needs review</button><button type=\"button\" aria-pressed=\"false\">Labeled</button></div>",
+      "css": ".ds-filters{display:flex;gap:3px;padding:0 5px;flex-wrap:wrap}.ds-filters button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:9px;min-height:44px;padding:0 17px;border:none;border-radius:10px;font:600 14px/1.5 DM,system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s,transform .27s var(--ease,cubic-bezier(.16,1,.3,1));background:transparent;color:var(--muted,#bfd2e3);flex:auto;padding:0 9px;font-size:13px;min-height:39px}.ds-filters button svg{width:19px;height:19px;flex-shrink:0;transition:transform .45s var(--ease,cubic-bezier(.16,1,.3,1))}.ds-filters button:enabled:hover{color:var(--a,#88f4dc)}.ds-filters button:active{transform:scale(.97)}.ds-filters button:disabled{opacity:.55;cursor:default}.ds-filters button:focus-visible{outline:3px solid var(--a,#88f4dc);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-filters button,.ds-filters button svg{transition:none}}.ds-filters button[aria-pressed=true]{color:var(--a,#88f4dc);background:#b6fdf31c;box-shadow:inset 0 0 0 1px #acfff523}@media(max-width:540px){.ds-filters button{padding:0 5px;font-size:12px}}"
+    },
+    {
+      "name": "Review note",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "An optional explanation for a decision.",
+      "html": "<input class=\"ds-note\" aria-label=\"Review note\" maxlength=\"140\" placeholder=\"Optional reason, without private details\">",
+      "css": ".ds-note{box-sizing:border-box;width:100%;min-height:44px;padding:10px 13px;border:0;border-radius:10px;box-shadow:inset 0 0 0 1px #d6eef837;background:#05122259;color:var(--ink,#f6faff);font:400 15px/1.5 DM,system-ui,sans-serif}.ds-note::placeholder{color:#b2c7da}.ds-note:focus-visible{outline:3px solid var(--a,#88f4dc);outline-offset:2px}"
+    },
+    {
+      "name": "Decision badges",
+      "kind": "chip",
+      "refersTo": "badge-review",
+      "description": "Review and safety states alongside applied categories.",
+      "html": "<div class=\"ds-badges\"><span>Review</span><span>Safety flag</span><span>Important</span><span>Receipts</span></div>",
+      "css": ".ds-badges{display:flex;flex-wrap:wrap;gap:9px}.ds-badges span{display:inline-block;font:650 11px/21px DM,system-ui,sans-serif;padding:0 8px;border-radius:6px;color:#adf4e5;background:#68ddc31f}.ds-badges span:first-child{color:#ffda9a;background:#fbc07620}.ds-badges span:nth-child(2){color:#ffb9aa;background:#ff866721}.ds-badges span:nth-child(3){color:#d4e1ff;background:#afc2ff22}"
+    },
+    {
+      "name": "Selected message",
+      "kind": "custom",
+      "refersTo": "mail-row",
+      "description": "Keep sender and status visible while the preview truncates.",
+      "html": "<button type=\"button\" class=\"ds-row\" aria-pressed=\"true\"><span class=\"ds-avatar\">MC</span><span class=\"ds-who\"><strong>Maya Chen</strong><span>Interview time for Thursday</span></span><span class=\"ds-meta\"><span>Review</span>52.4%</span></button>",
+      "css": ".ds-row{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:9px;min-height:44px;padding:0 17px;border:none;border-radius:10px;font:600 14px/1.5 DM,system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s,transform .27s var(--ease,cubic-bezier(.16,1,.3,1));background:transparent;color:var(--ink,#f6faff);width:100%;padding:17px 13px;gap:13px;text-align:left;justify-content:start;border-radius:12px;transition:background .2s}.ds-row svg{width:19px;height:19px;flex-shrink:0;transition:transform .45s var(--ease,cubic-bezier(.16,1,.3,1))}.ds-row:enabled:hover{background:#bfe9ff0c;color:white}.ds-row:active{transform:scale(.97)}.ds-row:disabled{opacity:.55;cursor:default}.ds-row:focus-visible{outline:3px solid var(--a,#88f4dc);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-row,.ds-row svg{transition:none}}.ds-row[aria-pressed=true]{background:linear-gradient(112deg,#52ddd52e,#86cbff12);box-shadow:inset 0 0 0 1px #88f4dc62}.ds-row:focus-visible{outline-offset:-3px}.ds-avatar{display:grid;place-items:center;flex-shrink:0;background:#ffc6ae;color:#612e25;font-size:13px;font-weight:720;width:39px;height:39px;border-radius:50%;transition:transform .35s var(--ease,cubic-bezier(.16,1,.3,1))}.ds-row[aria-pressed=true] .ds-avatar{transform:scale(1.06)}.ds-who{display:grid;gap:4px;min-width:0;flex:1}.ds-who>*{overflow:hidden;text-overflow:ellipsis}.ds-who strong{font-size:15px;font-weight:650}.ds-who span{font-size:13px;font-weight:450;color:var(--muted,#bfd2e3)}.ds-meta{display:grid;gap:5px;justify-items:end;font:520 12px/1.5 DM,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted,#bfd2e3)}.ds-meta span{display:inline-block;font:650 11px/21px DM,system-ui,sans-serif;padding:0 8px;border-radius:6px;color:#ffda9a;background:#fbc07620}@media(prefers-reduced-motion:reduce){.ds-avatar{transition:none}}"
+    },
+    {
+      "name": "Reader with suggestion",
+      "kind": "card",
+      "refersTo": "reader",
+      "description": "The synthetic example shows a predicted category, score and reason together.",
+      "html": "<article class=\"ds-reader\"><h2>Interview time for Thursday</h2><p>The engineering team has a slot on Thursday at 2 PM. Could you let me know by noon tomorrow if that works for you?</p><section><div><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" /> <path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\" /> </svg>Model suggestion</div><div><strong>Important</strong><span>52.4% confidence</span></div><div class=\"ds-track\"><i></i></div>Strongest cues for Important: by, tomorrow, interview.</section></article>",
+      "css": ".ds-reader{box-shadow:inset 0 1px #e2faff36,inset 0 0 0 1px #daffff22,0 15px 48px #03101c24;backdrop-filter:blur(30px) saturate(125%);border-radius:var(--curve,16px);background:linear-gradient(135deg,#132c43bd,#0b1e35c9);padding:clamp(24px,2.5vw,37px);font:400 15px/1.5 DM,system-ui,sans-serif;color:var(--ink,#f6faff);overflow-wrap:anywhere}.ds-reader h2{font:660 clamp(22px,2vw,29px)/1.18 DM,system-ui,sans-serif;margin:0;letter-spacing:-.036em;text-wrap:balance}.ds-reader p{margin:13px 0 0;max-width:66ch;font-size:16px;line-height:1.7;color:#e1edf7}.ds-reader section{margin:22px 0;padding:19px 0 21px;font-size:14px;color:var(--muted,#bfd2e3);border-block:1px solid var(--line,#dcf6ff27)}.ds-reader section div{display:flex;gap:9px;align-items:center;color:var(--ink,#f6faff);font-weight:600}.ds-reader svg{width:19px;height:19px;color:var(--a,#88f4dc)}.ds-reader section div:nth-child(2){justify-content:space-between;margin-top:13px}.ds-reader strong{font-size:21px;letter-spacing:-.02em;font-weight:650}.ds-reader span{font-size:13px;font-weight:570;color:#aef5e3}.ds-track{height:6px;margin:9px 0 12px;border-radius:6px;background:#b4ddff27;overflow:hidden}.ds-track i{width:52.4%;height:100%;border-radius:6px;background:linear-gradient(90deg,#63bddb,var(--a,#88f4dc));transform-origin:left;animation:ds-fill .6s var(--ease,cubic-bezier(.16,1,.3,1))}@keyframes ds-fill{from{transform:scaleX(.18)}to{transform:scaleX(1)}}@media(prefers-reduced-motion:reduce){.ds-track i{animation:none}}@media(prefers-reduced-transparency:reduce){.ds-reader{background:#10273e;backdrop-filter:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Relay inbox",
+    "overview": "Relay opens on **All mail**. Senders, subjects and status badges make the inbox easy to scan. **Needs review** narrows the same list to outstanding decisions. The reading pane keeps the message, the classifier’s suggestion and the owner’s decision in that order.\n\nThe dark glass lets broad curves of light show through the workspace. A denser navy surface behind the message keeps the text legible. Teal connects the active view to the selected message, while amber and coral call attention to decisions that need a person.",
+    "keyCharacteristics": [
+      "A single list for incoming mail, with review and labeled filters.",
+      "A distinct reading surface with a visible path to correct the label.",
+      "Text and icons alongside color for review and safety states."
+    ],
+    "rules": [
+      {
+        "name": "The Status Rule",
+        "body": "State the reason for review in words. Keep the safety warning visible even when the confidence bar is full.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Rule",
+        "body": "Keep the message, suggestion and decision together on one surface. Separate them with spacing and fine rules.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep All mail first and show the review count beside the total.",
+      "Do repeat the selected sender’s initials in the reader and show the full subject there.",
+      "Do pair confidence with a percentage and the classifier’s reason.",
+      "Do keep Back to mail visible above the message in the single-pane layout."
+    ],
+    "donts": [
+      "Don’t use avatar color to communicate urgency.",
+      "Don’t treat a high confidence score as clearance for a safety flag.",
+      "Don’t show a prediction bar for a manual decision without a model result.",
+      "Don’t rely on motion or transparency to identify the selected view."
+    ]
+  }
+}

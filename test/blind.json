@@ -1,0 +1,502 @@
+[
+  {
+    "id": "H1",
+    "subject": "Security desk",
+    "text": "We have reset the door code. Current badges still work."
+  },
+  {
+    "id": "H2",
+    "subject": "Catering",
+    "text": "Please return your meal card by Monday evening."
+  },
+  {
+    "id": "H3",
+    "subject": "Booking confirmation",
+    "text": "Your hotel reservation is paid. See the attached folio."
+  },
+  {
+    "id": "H4",
+    "subject": "Pickup location",
+    "text": "Which building should the driver meet you at?"
+  },
+  {
+    "id": "H5",
+    "subject": "Weekend classes",
+    "text": "Save $20 on a bundle of workshops."
+  },
+  {
+    "id": "H6",
+    "subject": "Release planning",
+    "text": "Please add your estimates to the tracker."
+  },
+  {
+    "id": "H7",
+    "subject": "Session change",
+    "text": "The Thursday session now begins at 10."
+  },
+  {
+    "id": "H8",
+    "subject": "Photo permission",
+    "text": "Return a signed consent form before May 7."
+  },
+  {
+    "id": "H9",
+    "subject": "Payment notice",
+    "text": "Your studio rental fee went through this morning."
+  },
+  {
+    "id": "H10",
+    "subject": "Home office",
+    "text": "Shop the desk collection with free assembly."
+  },
+  {
+    "id": "H11",
+    "subject": "Coffee chat",
+    "text": "Any interest in catching up next month?"
+  },
+  {
+    "id": "H12",
+    "subject": "Home delivery",
+    "text": "You can now save on every grocery delivery with our premium service."
+  },
+  {
+    "id": "H13",
+    "subject": "Check required",
+    "text": "Please confirm your mailing address no later than noon."
+  },
+  {
+    "id": "H14",
+    "subject": "Water service",
+    "text": "There will be no water on the upper floors this Saturday."
+  },
+  {
+    "id": "H15",
+    "subject": "Card transaction",
+    "text": "Your debit card was charged $14 at the museum."
+  },
+  {
+    "id": "H16",
+    "subject": "Community news",
+    "text": "The bus stop has moved two blocks east."
+  },
+  {
+    "id": "H17",
+    "subject": "Update your details",
+    "text": "Submit your emergency contact information by Wednesday."
+  },
+  {
+    "id": "H18",
+    "subject": "Team raffle",
+    "text": "You won a mug. Can you tell me where to leave it?"
+  },
+  {
+    "id": "H19",
+    "subject": "Sale alert",
+    "text": "Use the alumni code for a 25 percent discount."
+  },
+  {
+    "id": "H20",
+    "subject": "Your return",
+    "text": "We credited your original payment method with $18."
+  },
+  {
+    "id": "H21",
+    "subject": "Phone bill",
+    "text": "Your automatic payment of $72 cleared yesterday."
+  },
+  {
+    "id": "H22",
+    "subject": "Meeting prep",
+    "text": "I need the final deck from you by 4pm today."
+  },
+  {
+    "id": "H23",
+    "subject": "Mentoring",
+    "text": "Would you be willing to speak with a junior engineer?"
+  },
+  {
+    "id": "H24",
+    "subject": "Limited run",
+    "text": "Preorder the new headphones to receive a free stand."
+  },
+  {
+    "id": "H25",
+    "subject": "Maintenance report",
+    "text": "The repair was completed on schedule."
+  },
+  {
+    "id": "H26",
+    "subject": "New classes",
+    "text": "Our fall class catalog has been posted."
+  },
+  {
+    "id": "H27",
+    "subject": "Coupon expires soon",
+    "text": "Pick up an optional second pair for half price before Monday."
+  },
+  {
+    "id": "H28",
+    "subject": "Access card",
+    "text": "Please approve my replacement request."
+  },
+  {
+    "id": "H29",
+    "subject": "Order acknowledgment",
+    "text": "Payment settled for two tickets and a parking pass."
+  },
+  {
+    "id": "H30",
+    "subject": "Time sensitive",
+    "text": "Upload a copy of the signed agreement within 48 hours."
+  },
+  {
+    "id": "H31",
+    "subject": "Project archive",
+    "text": "Where should I store the meeting minutes?"
+  },
+  {
+    "id": "H32",
+    "subject": "Ticket receipt",
+    "text": "The theater processed your exchange and refunded the difference."
+  },
+  {
+    "id": "H33",
+    "subject": "Offer ends tonight",
+    "text": "Upgrade to the annual plan for 30 percent less."
+  },
+  {
+    "id": "H34",
+    "subject": "Welcome package",
+    "text": "Choose a T-shirt size by Friday at noon."
+  },
+  {
+    "id": "H35",
+    "subject": "Visitor update",
+    "text": "Visitors will use the west entrance starting next week."
+  },
+  {
+    "id": "H36",
+    "subject": "Team lunch",
+    "text": "The restaurant moved our reservation to 12:30."
+  },
+  {
+    "id": "H37",
+    "subject": "Thank you for supporting us",
+    "text": "Your contribution of $45 was received."
+  },
+  {
+    "id": "H38",
+    "subject": "Workspace review",
+    "text": "Please send your equipment list before the quarter closes on June 30."
+  },
+  {
+    "id": "H39",
+    "subject": "New member pricing",
+    "text": "Join today for access to our introductory rate."
+  },
+  {
+    "id": "H40",
+    "subject": "Status check",
+    "text": "Could you give me an update on the vendor?"
+  },
+  {
+    "id": "H41",
+    "subject": "Card replacement",
+    "text": "Your new card is on its way."
+  },
+  {
+    "id": "H42",
+    "subject": "Registration",
+    "text": "We need your response about attendance by midnight."
+  },
+  {
+    "id": "H43",
+    "subject": "Payment confirmation",
+    "text": "Your installment was recorded and the new balance is $205."
+  },
+  {
+    "id": "H44",
+    "subject": "Follow up",
+    "text": "Do you remember the name of the presenter?"
+  },
+  {
+    "id": "H45",
+    "subject": "Course bundle",
+    "text": "Get three courses for the price of one."
+  },
+  {
+    "id": "H46",
+    "subject": "Project folder",
+    "text": "Please share the final charts with the group."
+  },
+  {
+    "id": "H47",
+    "subject": "Help wanted",
+    "text": "Send your volunteer preference no later than September 3."
+  },
+  {
+    "id": "H48",
+    "subject": "Medical copay",
+    "text": "Your $25 payment has been applied to the visit."
+  },
+  {
+    "id": "H49",
+    "subject": "Student savings",
+    "text": "Activate a trial to get an extra month free."
+  },
+  {
+    "id": "H50",
+    "subject": "Client meeting",
+    "text": "The client cancelled the weekly call."
+  },
+  {
+    "id": "H51",
+    "subject": "Checkout complete",
+    "text": "You paid $34.20 for office supplies."
+  },
+  {
+    "id": "H52",
+    "subject": "School pickup",
+    "text": "Can you tell me by 3pm who will pick up the kids?"
+  },
+  {
+    "id": "H53",
+    "subject": "Space planning",
+    "text": "Would a shared desk work for your schedule?"
+  },
+  {
+    "id": "H54",
+    "subject": "Home internet",
+    "text": "There is a planned outage on Tuesday evening."
+  },
+  {
+    "id": "H55",
+    "subject": "Referral deal",
+    "text": "Invite friends to get a promotional credit."
+  },
+  {
+    "id": "H56",
+    "subject": "Schedule reminder",
+    "text": "Your appointment is confirmed for 9am."
+  },
+  {
+    "id": "H57",
+    "subject": "Parking",
+    "text": "Please enter your license plate by tomorrow to keep your spot."
+  },
+  {
+    "id": "H58",
+    "subject": "Budget changes",
+    "text": "Could you explain these adjustments?"
+  },
+  {
+    "id": "H59",
+    "subject": "Refund update",
+    "text": "The store issued a $6.30 credit."
+  },
+  {
+    "id": "H60",
+    "subject": "Shop local",
+    "text": "Get a free tote with any qualifying purchase."
+  },
+  {
+    "id": "H61",
+    "subject": "Your order shipped",
+    "text": "The courier expects delivery on the next business day."
+  },
+  {
+    "id": "H62",
+    "subject": "Spring specials",
+    "text": "Book your next trip for 10 percent less."
+  },
+  {
+    "id": "H63",
+    "subject": "Membership purchase",
+    "text": "A yearly subscription fee of $49 has been collected."
+  },
+  {
+    "id": "H64",
+    "subject": "Emergency drill",
+    "text": "Please report your team's headcount by 2pm."
+  },
+  {
+    "id": "H65",
+    "subject": "Volunteer inquiry",
+    "text": "Can you connect me with the coordinator?"
+  },
+  {
+    "id": "H66",
+    "subject": "Water payment",
+    "text": "Your last water bill was paid successfully."
+  },
+  {
+    "id": "H67",
+    "subject": "Schedule revision",
+    "text": "Pick your preferred workshop before Tuesday."
+  },
+  {
+    "id": "H68",
+    "subject": "New dashboard",
+    "text": "The data team released the updated activity page."
+  },
+  {
+    "id": "H69",
+    "subject": "Partner discount",
+    "text": "This link gives you a lower price for six months."
+  },
+  {
+    "id": "H70",
+    "subject": "Sponsor inquiry",
+    "text": "Who should I contact for sponsorship information?"
+  },
+  {
+    "id": "H71",
+    "subject": "Conference lodging",
+    "text": "Please choose a hotel by April 18."
+  },
+  {
+    "id": "H72",
+    "subject": "Replacement part",
+    "text": "We have refunded the full purchase amount."
+  },
+  {
+    "id": "H73",
+    "subject": "Special invitation",
+    "text": "Unlock premium lessons with a limited introductory plan."
+  },
+  {
+    "id": "H74",
+    "subject": "Operations",
+    "text": "All shipments will be delayed until Monday."
+  },
+  {
+    "id": "H75",
+    "subject": "Map request",
+    "text": "Can I get a copy of the campus map?"
+  },
+  {
+    "id": "H76",
+    "subject": "Data review",
+    "text": "We need your approval before midnight to close the books."
+  },
+  {
+    "id": "H77",
+    "subject": "Shoe sale",
+    "text": "Take advantage of our new lower prices."
+  },
+  {
+    "id": "H78",
+    "subject": "Lunch receipt",
+    "text": "Your sandwich order came to $9.10 and was paid by card."
+  },
+  {
+    "id": "H79",
+    "subject": "Welcome",
+    "text": "Your online account is active."
+  },
+  {
+    "id": "H80",
+    "subject": "Feedback",
+    "text": "Could you look over my first draft?"
+  },
+  {
+    "id": "H81",
+    "subject": "Rental payment",
+    "text": "Your equipment deposit was returned in full."
+  },
+  {
+    "id": "H82",
+    "subject": "Class location",
+    "text": "The course will be virtual this week."
+  },
+  {
+    "id": "H83",
+    "subject": "Your choice",
+    "text": "Please select a replacement date by January 6."
+  },
+  {
+    "id": "H84",
+    "subject": "Plan upgrade",
+    "text": "Our annual plan includes a bonus month for new subscribers."
+  },
+  {
+    "id": "H85",
+    "subject": "Research",
+    "text": "Can you recommend a starting point for this topic?"
+  },
+  {
+    "id": "H86",
+    "subject": "Parking update",
+    "text": "The garage will reopen on Friday."
+  },
+  {
+    "id": "H87",
+    "subject": "Budget question",
+    "text": "Can you send the forecast before noon on Monday?"
+  },
+  {
+    "id": "H88",
+    "subject": "Electronics",
+    "text": "Browse our limited deals on gaming monitors."
+  },
+  {
+    "id": "H89",
+    "subject": "Ticket issued",
+    "text": "We charged your saved card for the full train fare."
+  },
+  {
+    "id": "H90",
+    "subject": "Interview request",
+    "text": "Would you have time for a conversation?"
+  },
+  {
+    "id": "H91",
+    "subject": "Profile records",
+    "text": "Please correct the phone number on your profile by 6pm."
+  },
+  {
+    "id": "H92",
+    "subject": "Subscription",
+    "text": "Your cancellation has taken effect."
+  },
+  {
+    "id": "H93",
+    "subject": "Team tools",
+    "text": "Which app do you recommend for notes?"
+  },
+  {
+    "id": "H94",
+    "subject": "Member event",
+    "text": "Claim a free shopping voucher with any online order."
+  },
+  {
+    "id": "H95",
+    "subject": "Purchase details",
+    "text": "Your bookstore payment was received and applied."
+  },
+  {
+    "id": "H96",
+    "subject": "Course grade",
+    "text": "Final grades are now visible in the portal."
+  },
+  {
+    "id": "H97",
+    "subject": "Rehearsal",
+    "text": "Let me know by tomorrow if you can attend."
+  },
+  {
+    "id": "H98",
+    "subject": "Room change",
+    "text": "Could you reserve the smaller room?"
+  },
+  {
+    "id": "H99",
+    "subject": "Discount code",
+    "text": "Buy a second monitor for half the usual price."
+  },
+  {
+    "id": "H100",
+    "subject": "Rebate",
+    "text": "We deposited the rebate into your account."
+  }
+]

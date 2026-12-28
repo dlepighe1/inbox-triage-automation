@@ -1,0 +1,37 @@
+{
+  "Important": [
+    "Please send a signed contract by Friday at 3pm.",
+    "Can you approve our new headcount before Monday?",
+    "Please confirm the panel interview by tomorrow afternoon.",
+    "Reimbursement request. Upload receipts no later than 11am.",
+    "Could you submit your travel report by Wednesday?"
+  ],
+  "Requests": [
+    "Could you give me feedback on the homepage design?",
+    "Please share your availability for an introductory call.",
+    "Do you have the final numbers handy?",
+    "Can you send a short summary of the customer interview?",
+    "Please review the attached agreement when convenient."
+  ],
+  "Updates": [
+    "Location changed. The meeting moved to the north building.",
+    "Our monthly progress update is available.",
+    "The train will depart from platform twelve.",
+    "Service maintenance is complete and the dashboard is online.",
+    "The team completed the launch on schedule."
+  ],
+  "Receipts": [
+    "We received your rent payment. Paid in full.",
+    "Your card was charged for this order. See your receipt below.",
+    "Thank you for renewing. Your subscription payment was successful.",
+    "Your refund of $12.95 has been issued.",
+    "Order confirmed. Thanks for your purchase at the bookstore."
+  ],
+  "Promotions": [
+    "Flash sale. Save 20 percent on your next purchase.",
+    "You are invited to try our free trial.",
+    "Shop exclusive holiday deals before Friday.",
+    "Half price on everything in our online store.",
+    "Use this coupon to get a special discount."
+  ]
+}

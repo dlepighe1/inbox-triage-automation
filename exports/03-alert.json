@@ -1,0 +1,86 @@
+{
+  "id": "RelayFailure01",
+  "name": "Relay | Failed run alert",
+  "nodes": [
+    {
+      "name": "Failed execution",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "id": "0b3de320-1127-4ef7-a208-81e6173d11d3",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Alert local operator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "e56cb3af-9864-4389-9eb3-543321f28ed6",
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4392/failure",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { run: String($json.execution?.id || $execution.id) } }}"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "Guide 0 -220",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "f2b45c47-39f1-4280-968c-52e42e1f69af",
+      "position": [
+        0,
+        -220
+      ],
+      "parameters": {
+        "width": 550,
+        "height": 140,
+        "content": "## Relay   |   Failure alert\nUse Relay header auth. Select this workflow in the Gmail workflow settings. Only a run ID goes to the local console.",
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Failed execution": {
+      "main": [
+        [
+          {
+            "node": "Alert local operator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
