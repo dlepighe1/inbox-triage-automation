@@ -33,7 +33,7 @@ For example, Relay suggests Updates for Alex’s email. You choose Requests and 
 2. Try **Job applications** with the meaning **Interviews, recruiting and hiring conversations**. Check **Classify by meaning** and leave Match phrases blank. A new meaning enables the checkbox. For a label you made before this feature was available, use the pencil, turn on the checkbox and save.
 3. Expand **Test a message**. Use “Next steps” as the subject and “Are you available to meet our recruiter to discuss the role?” as the text. See which label would win and whether Relay would apply it. Change the definition to see how it affects the result.
 4. Choose **Create label** and then **Try a message** in the inbox. Submit the same example in Automatic mode. A strong match appears in **Labeled**. Choose **How the AI chose this label** to inspect the definition, the closest alternative and the original model’s suggestion. You can still edit the final label.
-5. To test an entire inbox, create the labels first and then import a file or switch datasets. Existing decisions stay intact until you confirm an inbox reset or switch.
+5. Save a new or edited label to recheck the current inbox automatically. Relay skips messages you confirmed, corrected or are still editing. **Activity** shows what changed. No reset is needed.
 
 **How it works.** The English-language model compares ideas in the subject and text with your label names and definitions. Wording can differ. It compares against the five usual categories too. A high confidence score means one choice stood out. The percentage is a ranking score and cannot tell you how often the model is right.
 

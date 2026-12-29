@@ -53,7 +53,7 @@ function receive(mail){
  const manual=state.settings.mode==='manual';
  const d=guestDecision(mail,customLabels(),state.settings);
  const final=d.status==='ready'?d.prediction.category:null;
- state.jobs.push({...mail,...d,final,version:0,status:final?'labeled':'review',created:Date.now(),source:manual?'Manual':d.meaning?'Meaning AI':'Local ML'});
+ state.jobs.push({...mail,...d,final,version:0,rules:{...state.settings},status:final?'labeled':'review',created:Date.now(),source:manual?'Manual':d.meaning?'Meaning AI':'Local ML'});
  eventLog(final?'Labeled':'Review',mail.id,d.meaning?[d.flag,d.prediction.category,'Meaning AI',pct(d.prediction.confidence)].filter(Boolean).join(' · '):d.suggestions?d.flag+' · '+d.suggestions.join(', '):d.flag||final);
  if(d.modelError)eventLog('Alert',mail.id,'Meaning model unavailable. Review manually.');
  if(final==='Important')eventLog('Alert',mail.id,'Important message');
@@ -255,7 +255,7 @@ document.addEventListener('submit',async e=>{
        if(!categories.includes(category)&&!isCustom(category))throw Error('Choose an available label.');
        const from=j.final||j.prediction?.category||'Unclassified';
        if(isEdit)j.version=(j.version||0)+1;
-       j.final=category;j.status='labeled';
+       j.final=category;j.status='labeled';j.reviewed=true;
        eventLog(isEdit?'Edited':from===category?'Confirmed':'Corrected',id,from+' → '+category+(note?' · '+note:''));
        if(category==='Important')eventLog('Alert',id,'Important message');
        save();

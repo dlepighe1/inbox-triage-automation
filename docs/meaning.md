@@ -12,7 +12,9 @@ In the [guest inbox](https://relay-inbox-triage.leorangers77.chatgpt.site) choos
 | Body | Are you available to meet our recruiter to discuss the role? |
 | Result with this label alone, Automatic and 85% | Job applications, automatically labeled |
 
-The preview is temporary. Save the label and use **Try a message** to add an email to the inbox. Inspect the three-field prediction, its explanation and the Activity record. An edit keeps the original prediction. Save labels before importing your CSV or JSON file. A confirmed reset or dataset switch starts a new inbox with those labels. A repeated delivery keeps its existing decision.
+The preview is temporary. Save the label and use **Try a message** to add an email to the inbox. Inspect the three-field prediction, its explanation and the Activity record. An edit keeps the original prediction.
+
+Saving a new or edited label automatically rechecks messages already in the demo, including CSV and JSON imports. Relay keeps your manual decisions, notes and in-progress edits. **Activity** shows the changes. Manual mode skips the recheck. No Gmail messages or read statuses change.
 
 ## How Relay decides
 

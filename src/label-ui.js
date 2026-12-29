@@ -29,7 +29,7 @@ function labelManager(forMessage='',index=-1){
  modal(forMessage?'New label':'Settings',`${forMessage?'':settingsTabs('labels')}
  <form id="labelForm" data-index="${index}" data-message="${h(forMessage)}">
  ${forMessage?'':`<div class="line"><strong>${item?'Edit label':'Custom labels'}</strong><span class="badge">Guest demo</span></div>`}
- <p>${forMessage?'Create a label, then save your decision on the message.':'Describe a topic and let local AI recognize it in new mail.'} ${!item?'<button type="button" id="labelExample">Use an example</button>':''}</p>
+ <p>${forMessage?'Create a label, then save your decision.':state.settings.mode==='manual'?'Manual mode leaves labeling to you.':'Saving rechecks your inbox and keeps your edits.'} ${!item?'<button type="button" id="labelExample">Use an example</button>':''}</p>
  <label for="customName">Label name</label>
  <input id="customName" required maxlength="32" autocomplete="off" placeholder="Interviews" value="${h(item?.name)}" ${inUse?'readonly':''}>
  ${inUse?'<small>Linked labels keep their name so past decisions stay clear.</small>':''}
@@ -57,7 +57,7 @@ function labelManager(forMessage='',index=-1){
      const trial=createLabel({name:'Example',phrases:$('#customTerms').value},[],[]);
      if(!trial.phrases.length)return;
      const count=state.jobs.filter(m=>labelMatches(m,[trial]).length).length;
-     preview.textContent=`${count} of ${state.jobs.length} messages matched. Existing decisions stay unchanged.`;
+     preview.textContent=`${count} of ${state.jobs.length} messages matched.`;
    }catch(err){preview.textContent=err.message;}
  };
  if(item)$('#customTerms').oninput();
@@ -68,12 +68,14 @@ function saveLabelForm(form){
  const input=readLabelFields();
  const next=createLabel(input,list.filter((_,i)=>i!==index),categories);
  if(old&&old.name!==next.name&&labelUse(old.name))throw Error('This name is linked to a message. Choose a different label on that message first.');
+ if(editing)saveDraft();
  if(old){
    list[index]=next;
    for(const draft of drafts.values())if(draft.label===old.name)draft.label=next.name;
  }else list.push(next);
  state.labels=list;
  eventLog(old?'Updated':'Created','Custom labels',(old&&old.name!==next.name?old.name+' → '+next.name:next.name)+(next.semantic?' · Meaning AI':''));
+ const changed=recheckInbox(state,drafts,guestDecision,eventLog);
  save();
  if(id&&drafts.has(id))drafts.get(id).label=next.name;
  dlg.close();
@@ -82,7 +84,7 @@ function saveLabelForm(form){
    $('#category')?.focus();
    toast('Label selected. Save the decision to apply it.');
  }else {
-   toast(next.name+(old?' updated.':' created.')+(next.semantic?' AI will check new mail.':next.phrases.length?' Try a new message to test your phrases.':' Choose it when reviewing or editing mail.'));
+   toast('Label saved.'+(changed?` ${changed} message${changed===1?'':'s'} updated.`:''));
  }
 }
 function readLabelFields(){

@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {categories,samples,inspect,route,classify,defaultSettings,valid} from '../src/policy.mjs';
 import {createEncoder,cosine} from '../src/embeddings.mjs';
-import {createRanker,semanticDecision} from '../src/semantic.mjs';
+import {createRanker,semanticDecision,recheckInbox} from '../src/semantic.mjs';
 import {Ledger} from '../src/ledger.mjs';
 import {createLabel} from '../src/labels.mjs';
 import {evaluate} from '../scripts/benchmark.mjs';
@@ -21,6 +21,64 @@ function classifyWith(mail,labels=[job,travel,education],options={},get=()=>rank
  const base=route(settings.mode==='manual'?null:classify(mail),flags,settings);
  return semanticDecision(mail,base,labels,settings,flags,get);
 }
+test('saving and editing a label rechecks existing mail once and protects human work',()=>{
+ const message={...role,...classifyWith(role,[]),created:123,final:null,source:'Local ML'};
+ const protectedMail=[
+   {id:'confirmed',reviewed:true,final:'Requests'},
+   {id:'edited',version:1,final:'Updates'},
+   {id:'legacy',final:'Receipts'},
+   {id:'draft'},
+   {id:'manual',source:'Manual'}
+ ].map(row=>({...message,...row}));
+ const untouched=structuredClone(protectedMail);
+ const inbox={...message,id:'existing'};
+ const state={mode:'offline',jobs:[inbox,...protectedMail],labels:[job],settings:defaultSettings,
+   events:[{kind:'Corrected',id:'legacy',detail:'Requests → Receipts · My note'}]};
+ const drafts=new Map([['draft',{note:'Considering this'}]]);
+ const check=()=>recheckInbox(state,drafts,classifyWith,(kind,id,detail)=>state.events.unshift({kind,id,detail}));
+ assert.equal(check(),1);
+ assert.equal(inbox.final,job.name);
+ assert.equal(inbox.status,'labeled');
+ assert.equal(check(),0);
+ assert.equal(state.events.length,2);
+ state.labels=[custom(job.name,education.description)];
+ assert.equal(check(),1);
+ assert.equal(inbox.final,null);
+ assert.equal(inbox.prediction.category,'Requests');
+ assert.equal(inbox.meaning,undefined);
+ assert.equal(inbox.status,'review');
+ assert.equal(inbox.created,123);
+ assert.deepEqual(state.jobs.slice(1),untouched);
+ assert.equal(state.events.at(-1).detail,'Requests → Receipts · My note');
+ assert.equal(drafts.get('draft').note,'Considering this');
+ assert.deepEqual(state.events.map(e=>e.kind),['Reclassified','Reclassified','Corrected']);
+});
+test('rechecks preserve assisted approval and never run in manual mode or a connected mailbox',()=>{
+ const mail={...role,id:'approval',rules:{...defaultSettings,mode:'assisted'}};
+ const state={mode:'offline',jobs:[mail],events:[],settings:defaultSettings,labels:[job]};
+ recheckInbox(state,new Map(),classifyWith,()=>{});
+ assert.equal(mail.prediction.category,job.name);
+ assert.equal(mail.final,null);
+ assert.equal(mail.flag,'Confirm suggestion');
+ for(const mode of ['offline','gmail','preview','server']){
+   state.mode=mode;
+   state.settings={...defaultSettings,mode:mode==='offline'?'manual':'automatic'};
+   assert.equal(recheckInbox(state,new Map(),assert.fail,assert.fail),0);
+ }
+});
+test('a failed recheck holds the email and raises one alert across repeated saves',()=>{
+ const mail={...role,id:'failed',...classifyWith(role,[])};
+ const state={mode:'offline',jobs:[mail],events:[],settings:defaultSettings,labels:[job]};
+ const unavailable=(...args)=>classifyWith(...args,()=>{throw Error('Missing weights');});
+ const record=(kind,id,detail)=>state.events.push({kind,id,detail});
+ for(let i=0;i<2;i++)recheckInbox(state,new Map(),unavailable,record);
+ assert.equal(mail.status,'review');
+ assert.equal(mail.final,null);
+ assert.equal(state.events.filter(e=>e.kind==='Alert').length,1);
+ recheckInbox(state,new Map(),classifyWith,record);
+ assert.equal(mail.final,job.name);
+ assert.equal(mail.modelError,undefined);
+});
 test('the bundled model yields normalized finite sentence embeddings',()=>{
  assert.throws(()=>createEncoder(new Uint8Array(10)));
  const vector=encoder('A hiring manager would like to meet you');

@@ -59,3 +59,31 @@ export function semanticDecision(mail,base,labels,settings,flags,getRanker){
      description:labels.find(l=>l.name===name).description},
    ...(conflict||close.length>1?{suggestions:[...new Set([...close,...phrases])]}:{})};
 }
+
+// Revisit existing guest decisions in place. Never replay delivery or touch the mailbox.
+export function recheckInbox(state,drafts,decide,record){
+ if(state.mode!=='offline'||state.settings.mode==='manual')return 0;
+ // Earlier tabs recorded human choices in Activity before jobs had a reviewed flag.
+ const reviewed=new Set(state.events.filter(e=>['Edited','Confirmed','Corrected'].includes(e.kind)).map(e=>e.id));
+ const outcome=j=>j.final||'Review · '+(j.suggestions?.join(', ')||j.prediction?.category||j.flag);
+ let changed=0;
+ for(const job of state.jobs){
+   if(job.reviewed||reviewed.has(job.id)||job.version>0||job.source==='Manual'||drafts.has(job.id))continue;
+   const settings=job.rules||state.settings;
+   if(settings.mode==='manual')continue;
+   const d=decide(job,state.labels,settings);
+   const before=outcome(job),prior=job.final;
+   const final=d.status==='ready'?d.prediction.category:null;
+   if(d.modelError&&!job.modelError)record('Alert',job.id,'Meaning model unavailable. Review manually.');
+   Object.assign(job,{meaning:undefined,suggestions:undefined,modelError:undefined},d,{
+     final,status:final?'labeled':'review',source:d.meaning?'Meaning AI':'Local ML'
+   });
+   const after=outcome(job);
+   if(before===after)continue;
+   changed++;
+   record('Reclassified',job.id,before+' → '+after);
+   if(final==='Important'&&prior!==final&&!state.events.some(e=>e.id===job.id&&e.kind==='Alert'&&e.detail==='Important message'))
+     record('Alert',job.id,'Important message');
+ }
+ return changed;
+}
