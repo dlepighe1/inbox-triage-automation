@@ -135,3 +135,55 @@ html:has(.reader){scroll-behavior:smooth}
 .flow svg{color:var(--a);margin:2px}
 .flow .sidepath{margin-top:21px;border-style:dashed!important}
 @media(max-width:440px){.flow{font-size:13px}.flow small{font-size:12px}}
+
+/* Label tools and review guidance */
+#labels{margin-left:auto}
+#labels+#sim{margin-left:0}
+#labels:hover svg{transform:rotate(-12deg)}
+#newLabel,.queueHelp button{background:none;padding:0 2px;color:var(--a);min-height:28px;font-size:14px}
+#newLabel{gap:5px}
+.queueHelp{margin:12px 6px 0;padding:12px 13px;border-radius:12px;background:#10223980;display:flex;align-items:start;gap:10px}
+.queueHelp svg{color:#ffdda1;margin-top:2px}
+.queueHelp p{font-size:14px}
+.queueHelp strong{color:var(--ink);display:block;margin-bottom:4px}
+.queueHelp button{display:inline;min-height:0}
+.entry .eventMail{padding:0;background:none;box-shadow:none;min-height:24px;white-space:normal;text-align:left;overflow-wrap:anywhere;font-size:15px;display:block}
+.entry .eventMail:hover{text-decoration:underline}
+.settingNav button{padding-inline:6px}
+#labelForm .line{margin:2px 0 6px}
+#labelForm>p{font-size:15px;margin:8px 0 14px}
+#labelForm label{display:flex;align-items:center;gap:8px}
+#labelForm label small{color:var(--muted)}
+#labelForm input[readonly]{color:var(--muted)}
+#labelForm input+small,.labelFoot{margin-top:10px}
+#labelForm #matchPreview{color:var(--a);font-size:14px;margin-bottom:0}
+#labelForm #matchPreview:empty{display:none}
+.badge.userLabel,.entry b.userLabel{background:#6456aa61;color:#eee3ff;box-shadow:inset 0 0 0 1px #c3b3ff63;overflow-wrap:anywhere;white-space:normal}
+.row-meta .userLabel{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:clamp(88px,10vw,155px)}
+.saved .userLabel{min-width:0}
+.myLabels{font-size:14px;margin-top:24px}
+.labelRow{display:flex;align-items:center;gap:7px;padding:10px 0;border-bottom:1px solid var(--line)}
+.labelRow>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.labelRow small{margin:5px 0 0}
+.labelRow button{width:36px;min-height:36px;padding:0;background:var(--sub)}
+.labelRow button:hover{background:#c9faff1e}
+.labelFoot{line-height:1.6}
+.phraseMatch{padding:12px 14px;border-radius:12px;background:#9b8aff15;box-shadow:inset 0 0 0 1px #c3b3ff38;margin:-6px 0 18px;font-size:14px}
+.phraseMatch strong{color:#e1d7ff;display:flex;align-items:center;gap:7px}
+.phraseMatch p{margin:4px 0 0}
+@media(max-width:750px){.simBar span{display:none}}
+@media(max-width:470px){
+ .settingNav{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+ .settingNav button{grid-column:span 2;font-size:14px;padding:0 3px}
+ .settingNav button:nth-last-child(-n+2){grid-column:span 3}
+ .simBar button{padding-inline:6px}
+ .simBar #labels svg{display:none}
+ .simBar{flex-wrap:wrap}
+ .simBar #mailbox{min-width:0;white-space:normal;text-align:left}
+ .row-meta .userLabel{max-width:105px}
+}
+@media(max-width:345px){
+ .simBar #mailbox{width:100%;justify-content:space-between}
+ #labels,.simBar #sim{flex:1}
+ .settingNav button{font-size:13px}
+}

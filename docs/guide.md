@@ -2,7 +2,7 @@
 
 ## A two-minute tour
 
-Relay sorts an inbox into five categories. You decide how much to automate. No workflow sends, replies to, archives or deletes mail.
+Relay begins with five categories. In the guest demo you can also create your own labels. You decide how much to automate. No workflow sends, replies to, archives or deletes mail.
 
 1. Open **Inbox**. All mail shows every message, including those still waiting for a decision. The default work inbox starts with nine examples. Four need review under the default rules.
 2. Choose **Needs review** and open Alex Rivera’s message. Read the request. The sender asks for help without a deadline. Pick **Requests**, add an optional note and save. The row leaves the review list. Find it under **Labeled**.
@@ -18,6 +18,26 @@ Relay sorts an inbox into five categories. You decide how much to automate. No w
 **Settings → Sim account** lets you add a fictional request, test suspicious wording, replay a message or simulate an outage. **Try a message** accepts a subject of 1–180 characters and a message of 1–1,600 characters and lets you change the mode for just that message. Use fictional text. **Replay batch** repeats the original set plus its first message. **Reset inbox** rebuilds the original set with your current rules and clears additions and activity.
 
 **Settings → Gmail** links to a private test on your own computer. Connect a test Gmail account inside your own n8n. Preview reads at most ten messages per run and simulates changes. The separate live workflow can apply labels. You never enter Google credentials in the guest demo.
+
+## Needs review and Activity
+
+**Needs review** is the work waiting for you. Open this filter in the inbox to see uncertain predictions, safety flags, custom phrase matches and messages held by Assisted or Manual mode. Read the message, confirm or change the label and save. That takes it off the list. This pause protects you when the model is unsure or a message tries to influence it.
+
+**Activity** is the record of what happened. Use it to see why a message waited, when a reviewer corrected a suggestion or whether a retry was skipped. Select a subject to reopen the current message. An older Review entry stays visible after you decide. The Needs review filter tells you what still needs attention.
+
+For example, Relay suggests Updates for Alex’s email. You choose Requests and add “He’s asking for feedback.” The message leaves Needs review. Activity shows **Updates → Requests** with your note. You can now explain both the mistake and the correction.
+
+## Create your own labels
+
+1. In the guest inbox open **Labels**, or use **Settings → Labels**. While reviewing or editing a message, you can also choose **New label**. Your draft note stays in place.
+2. Enter a unique name such as **Interviews**. Use up to 32 characters including a letter or number. You can add a meaning up to 120 characters. Avoid hidden characters, angle brackets and existing category or status names.
+3. For manual selection, leave **Match phrases** empty. To suggest the label, add up to eight comma-separated phrases, each up to 48 characters. Try **interview, phone screen**. The preview counts messages containing these words without changing any decisions.
+4. Choose **Create label**. If you started from a message, choose **Create & select** and then save your decision. To try the rule, open **Try a message**, enter “Phone screen next week” as the subject and “Which day works for you?” as the text. Choose Automatic and add it.
+5. Open **Needs review**. A phrase in the subject or text can suggest a custom label even when the model is very confident. The original prediction stays separate. Select one label and save. Activity records what changed.
+
+These rules match whole words without regard to capitalization. Multiple matches require a choice. Suspicious messages and Manual mode leave the choice to you without a phrase suggestion. A custom label always needs a person’s approval. Only the original Important label raises a priority alert.
+
+Labels stay in this tab through refreshes, inbox resets and dataset switches. Rules apply to newly processed mail. In Labels, edit a meaning or the phrases with the pencil. To rename or remove a linked label, finish pending decisions and reassign any messages that still use it. The custom labels do not train the model, sync to Gmail or change the five-category benchmark.
 
 ## Bring a CSV or JSON file
 
@@ -44,7 +64,7 @@ Use **Settings → Rules** or the mode button. A change applies to new mail. Exi
 - **Assisted** shows a suggestion and waits for your approval every time.
 - **Manual** skips the model. You choose every label. Use a note of up to 140 characters, without private details.
 
-Choose exactly one category.
+Choose one final label. The model uses these five built-in categories.
 
 - **Important** means the sender asks you to do a specific thing by a stated deadline. “Please approve the budget by Friday” qualifies. The word “urgent” alone is insufficient.
 - **Requests** means someone asks you to act without a stated deadline.

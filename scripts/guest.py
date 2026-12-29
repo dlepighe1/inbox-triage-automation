@@ -91,8 +91,57 @@ with sync_playwright() as pw:
     click('[name=box][value=work]')
     switch()
     assert 'What to do' not in p.evaluate('JSON.stringify(sessionStorage)')
+    click('[data-filter=review]')
+    click('#decision summary')
+    p.fill('#note','Scheduled interview')
+    click('#newLabel')
+    p.fill('#customName','IMPORTANT')
+    click('#labelForm .primary')
+    assert 'already' in p.inner_text('#feedback')
+    p.fill('#customName','Interviews')
+    p.fill('#customNote','Interview invitations and scheduling')
+    p.fill('#customTerms','interview, phone screen')
+    click('#labelForm .primary')
+    assert p.input_value('#category')=='Interviews' and p.input_value('#note')=='Scheduled interview'
+    click('#decision .primary')
+    assert p.locator('.row').count()==3
+    click('[data-page=activity]')
+    assert 'Important → Interviews · Scheduled interview' in p.inner_text('.log')
+    click('.eventMail')
+    assert 'Interviews' in p.inner_text('.saved')
+    p.reload()
+    click('#labels')
+    click('[data-drop]')
+    assert 'linked' in p.inner_text('#feedback')
+    click('[data-modify]')
+    assert p.locator('#customName').get_attribute('readonly') is not None
+    p.fill('#customTerms','interview, phone screen, technical round')
+    snap('custom-labels')
+    click('#labelForm .primary')
+    click('#try')
+    p.fill('#subject','Technical round next week')
+    p.fill('#excerpt','Which day works for you?')
+    click('#sample .primary')
+    assert p.input_value('#category')=='Interviews' and p.locator('.phraseMatch').count()==1
+    assert 'Interviews' not in p.locator('pre').text_content()
+    click('#decision .primary')
+    click('[data-filter=labeled]')
+    p.fill('#search','Interviews')
+    assert p.locator('.row').count()==2
+    click('#mailbox')
+    upload('messages.csv','subject,text\nPhone screen,Do you have time on Thursday?')
+    switch()
+    assert p.input_value('#category')=='Interviews' and p.locator('.phraseMatch').count()==1
+    click('#labels')
+    p.fill('#customName','R&D')
+    click('#labelForm .primary')
+    click('#labels')
+    p.once('dialog',lambda d:d.accept())
+    click('[data-drop="1"]')
+    assert p.locator('[data-drop]').count()==1
+    click('#close')
     click('[data-page=guide]')
-    assert p.locator('.reader h2').count()==11
+    assert p.locator('.reader h2').count()==13
     snap('guide')
     assert p.locator('.flow').count()==1
     p.locator('.flow').screenshot(path=str(base/'UI-UX'/'screens'/'workflow.png'))
@@ -102,7 +151,7 @@ with sync_playwright() as pw:
             click('[data-page='+area+']')
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,area)
         click('#settings')
-        for tab in ['rules','mailbox','sim','gmail']:
+        for tab in ['rules','mailbox','labels','sim','gmail']:
             click('[data-tab='+tab+']')
             assert p.evaluate('document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth'),(w,tab)
         click('#close')

@@ -34,10 +34,11 @@ function simBar(){
  const box=collections[dataset];
  return `<div class="simBar"><button id="mailbox" title="Switch inbox or import a file">${icon('inbox')}${box?.title||'Imported mail'}${icon('chevron-down')}</button>
  <span>${box?.address||'Private to this tab'}</span>
+ <button id="labels" title="Create and manage your own labels">${icon('tag')}Labels</button>
  <button id="sim" title="Simulate incoming mail or a failed run">${icon('player-play')}Run simulation</button></div>`;
 }
 function settingsTabs(tab){
- const choices=[['mailbox','Inboxes'],['sim','Sim account'],['rules','Rules'],['gmail','Gmail']];
+ const choices=[['mailbox','Inboxes'],['labels','Labels'],['sim','Sim account'],['rules','Rules'],['gmail','Gmail']];
  return `<div class="settingNav">${choices.filter(([k])=>offline||['rules','gmail'].includes(k)).map(([k,label])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${label}</button>`).join('')}</div>`;
 }
 const scenarios={
@@ -48,6 +49,7 @@ const scenarios={
 };
 function settingsView(tab){
  if(tab==='rules'){configure();return;}
+ if(tab==='labels'&&offline){labelManager();return;}
  let body='';
  if(tab==='mailbox'&&offline){
    body=`<form id="switchInbox"><p>Choose a sample inbox or import a file. Switching starts a fresh inbox with your current rules.</p>
@@ -107,7 +109,7 @@ function bindImporter(){
    const next=rows?'upload':form.elements.box.value;
    if(!next||!confirm('Load '+(rows?rows.length+' imported messages':collections[next].title)+' and reload? This clears the current inbox, notes, unsaved changes and activity from this tab.'))return;
    try{
-     sessionStorage.setItem(key,JSON.stringify({dataset:next,originals:rows,mode:'offline',settings:state.settings}));
+     sessionStorage.setItem(key,JSON.stringify({dataset:next,originals:rows,mode:'offline',settings:state.settings,labels:customLabels()}));
      location.reload();
    }catch{$('#feedback').textContent='This browser could not save the inbox. Enable tab storage or try a smaller file.';}
  };
@@ -144,7 +146,7 @@ function log(){
  const events=state.events.filter(e=>!alerts||e.kind==='Alert');
  const waiting=state.jobs.filter(j=>['blocked','leased','ready'].includes(j.status));
  const when=t=>`<time title="${new Date(t.stamp).toLocaleString()}">${new Date(t.stamp).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</time>`;
- return `${alerts?`<div class="glass explainer">${icon('bell')}<p><strong>What’s an alert?</strong> It’s a notice inside Relay when a message is marked Important or a run needs attention. The number counts notices in the log, including resolved ones. Messages awaiting your decision are in <button data-review="1">Needs review</button>.</p></div>`:''}
+ return `${alerts?`<div class="glass explainer">${icon('bell')}<p><strong>What’s an alert?</strong> It’s a notice inside Relay when a message is marked Important or a run needs attention. The number counts notices in the log, including resolved ones. Messages awaiting your decision are in <button data-review="1">Needs review</button>.</p></div>`:`<div class="glass explainer">${icon('history')}<p><strong>How did a message get its label?</strong> Activity shows what Relay did and what you changed, newest first. A “Skipped” entry means a repeat delivery was caught. To make a decision, open <button data-review="1">Needs review</button>.</p></div>`}
  <section class="glass log">${!alerts?waiting.map(j=>`<div class="entry"><b class="badge hold">${h(j.status)}</b><div>${h(j.id+' · '+j.final)}</div>${j.status==='blocked'?`<button data-resume="${h(j.id)}">Retry label</button>`:''}</div>`).join(''):''}
  ${events.map(t=>{
    const j=state.jobs.find(x=>x.id===t.id);
@@ -156,7 +158,7 @@ function log(){
      <div><p>${h(outage&&!pending?'Delivery was restored and the original message was processed once.':help)}</p>
      ${j?`<p>Current decision · ${h(j.final||j.flag||j.status)}</p><button data-open="${h(j.id)}">Open message ${icon('chevron-right')}</button>`:pending?`<button id="recover">${icon('refresh')}Restore delivery</button>`:''}</div></details>`;
    }
-   return `<div class="entry"><b class="badge ${t.kind==='Review'||t.kind==='Attempt'?'hold':''}">${h(t.kind)}</b><div>${h(j?title(j):t.id)}<p>${h(t.detail)}</p></div>${when(t)}</div>`;
+   return `<div class="entry"><b class="badge ${t.kind==='Review'||t.kind==='Attempt'?'hold':t.id==='Custom labels'?'userLabel':''}">${h(t.kind)}</b><div>${j?`<button class="eventMail" data-open="${h(j.id)}">${h(title(j))}</button>`:h(t.id)}<p>${h(t.detail)}</p></div>${when(t)}</div>`;
  }).join('')||'<p class="empty">No '+(alerts?'alerts':'events')+' yet.</p>'}</section>`;
 }
 async function guestClick(b){
@@ -164,7 +166,10 @@ async function guestClick(b){
  if(d.tab){settingsView(d.tab);fadeIn(dlg.querySelector('.settingNav + *'));return true;}
  if(d.open||d.review){resetView();page='inbox';selected=d.open||'';filter=d.review?'review':'all';render();window.scrollTo(0,0);fadeIn($('.desk'));return true;}
  if(!offline)return false;
- if(b.id==='mailbox'||b.id==='sim'){settingsView(b.id);return true;}
+ if(b.id==='mailbox'||b.id==='sim'||b.id==='labels'){settingsView(b.id);return true;}
+ if(b.id==='newLabel'){saveDraft();labelManager($('#decision').dataset.id);return true;}
+ if(d.modify!==undefined){labelManager('',Number(d.modify));return true;}
+ if(d.drop!==undefined){removeLabel(Number(d.drop));return true;}
  if(d.scenario||b.id==='recover'){await simulate(d.scenario||'restore');return true;}
  return false;
 }

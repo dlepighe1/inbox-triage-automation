@@ -4,7 +4,7 @@ const icon=s=>icons[s]||'';
 const offline=location.protocol==='file:'||!(location.hostname==='127.0.0.1'&&['4391','4392','4393'].includes(location.port));
 const key='relay.desk.v2';
 let dataset='work', mails=samples;
-let state={jobs:[],events:[],mode:offline?'offline':'server',settings:{...defaultSettings}};
+let state={jobs:[],events:[],labels:[],mode:offline?'offline':'server',settings:{...defaultSettings}};
 let page='inbox',filter='all',query='',selected='',editing=false,busy=false,loaded=false,timer,sort=false;
 const pct=v=>Math.round(v*1000)/10+'%';
 const title=j=>j.subject||'Gmail message '+j.id;
@@ -28,12 +28,20 @@ function eventLog(kind,id,detail){state.events.unshift({kind,id,detail,stamp:Dat
 function toast(text){
  notice.textContent=text;notice.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>notice.classList.remove('show'),3400);
 }
+function actionError(err){
+ if(!dlg.open){toast(err.message);return;}
+ const feedback=$('#feedback');
+ feedback.textContent=err.message;
+ feedback.scrollIntoView({block:'nearest'});
+}
 function receive(mail){
  if(state.jobs.some(j=>j.id===mail.id)){eventLog('Skipped',mail.id,'Duplicate delivery');return false;}
  const manual=state.settings.mode==='manual';
- const d=route(manual?null:classify(mail),inspect(mail),state.settings),final=d.status==='ready'?d.prediction.category:null;
+ const flags=inspect(mail);
+ const d=applyLabelRules(mail,route(manual?null:classify(mail),flags,state.settings),customLabels(),state.settings.mode,flags);
+ const final=d.status==='ready'?d.prediction.category:null;
  state.jobs.push({...mail,...d,final,version:0,status:final?'labeled':'review',created:Date.now(),source:manual?'Manual':'Local ML'});
- eventLog(final?'Labeled':'Review',mail.id,d.flag||final);
+ eventLog(final?'Labeled':'Review',mail.id,d.suggestions?d.flag+' · '+d.suggestions.join(', '):d.flag||final);
  if(final==='Important')eventLog('Alert',mail.id,'Important message');
  return true;
 }
@@ -47,7 +55,7 @@ async function api(path,body){
 }
 function filtered(){
  const list=state.jobs.filter(j=>(filter==='all'||(filter==='review'?review(j):j.status==='labeled'))&&
-   [j.sender,j.subject,j.id,j.flag,j.final,j.prediction?.category].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
+   [j.sender,j.subject,j.id,j.flag,j.final,j.prediction?.category,review(j)?j.suggestions?.join(' '):''].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
  return sort?list.sort((a,b)=>(a.prediction?.confidence??-1)-(b.prediction?.confidence??-1)):list;
 }
 function resetView(){selected='';editing=false;query='';sort=false;}
@@ -71,6 +79,7 @@ function render(){
 }
 function inbox(){
  return `<section class="desk"><div class="glass list"><div class="tabs">${[['all','All mail'],['review','Needs review'],['labeled','Labeled']].map(([k,v])=>`<button data-filter="${k}" aria-pressed="${k===filter}">${v}</button>`).join('')}</div>
+ ${filter==='review'?`<div class="queueHelp">${icon('clock')}<p><strong>Waiting for you</strong>Check the message and choose a label. Saving it clears it from this list and records your choice in <button data-page="activity">Activity</button>.</p></div>`:''}
  <div class="lookup"><label>${icon('search')}<input type="search" id="search" aria-label="Search mail" placeholder="Search messages or labels" value="${h(query)}"></label>
  <button id="sort" title="Lowest confidence first" aria-label="Lowest confidence first" aria-pressed="${sort}">${icon('arrows-sort')}</button></div>
  <div class="rows"></div></div><article class="glass"></article></section>`;
@@ -87,7 +96,7 @@ function drawDesk(){
   const status=review(j)?(danger?'Safety flag':'Review'):j.status==='labeled'?j.final:j.status;
   return `<button class="row" data-id="${h(j.id)}" aria-pressed="${j===current}">
   ${avatar(j)}<span class="who"><strong>${h(name(j))}</strong><span>${h(title(j))}</span></span>
-  <span class="row-meta"><span class="badge ${danger?'danger':review(j)?'hold':j.final==='Important'?'important':''}">${h(status)}</span>
+  <span class="row-meta"><span class="badge ${danger?'danger':review(j)?'hold':j.final==='Important'?'important':isCustom(j.final)?'userLabel':''}" title="${h(status)}">${h(status)}</span>
   ${j.final&&j.final!==j.prediction?.category?'Manual':j.prediction?pct(j.prediction.confidence):'Manual'}</span></button>`;
  }).join('')||`<div class="empty">${state.jobs.length?'No messages match this view.':state.mode==='server'?'Run 01-demo in n8n and refresh.':'Waiting for the next inbox poll.'}</div>`;
  const draft=current&&drafts.get(current.id);
@@ -95,12 +104,14 @@ function drawDesk(){
  $('article').innerHTML=current?detail(current):`<div class="empty">${icon('mail-check')}<h2>No message selected</h2><p>Switch views or clear the search.</p></div>`;
  if(draft&&$('#decision')){
    $('#category').value=draft.label;$('#note').value=draft.note;$('#decision details').open=draft.open;
-   $('#definition').textContent=definitions[draft.label]||'Choose a category.';
+   $('#definition').textContent=labelMeaning(draft.label);
    $('#decision .primary').disabled=current.final===draft.label;
  }
 }
 function detail(j){
- const p=j.prediction,risk=j.flag?.includes('injection'),pick=j.final||(!risk&&p?.category);
+ const p=j.prediction,risk=j.flag?.includes('injection');
+ const matches=review(j)?(j.suggestions||[]).filter(isCustom):[];
+ const pick=j.final||(!risk&&(matches.length?matches.length===1&&matches[0]:p?.category));
  const editable=j.status==='labeled'||(j.status==='ready'&&!j.attempts);
  return `<button id="back">${icon('arrow-left')}Back to mail</button>
  <div class="paper"><div class="identity">${avatar(j)}<span><strong>${h(name(j))}</strong><small>${state.mode==='preview'?'Private excerpt':j.sender?dataset==='upload'&&j.id.startsWith('upload-')?'Imported message':'Simulated message':'Connected mailbox'}</small></span>
@@ -111,14 +122,15 @@ function detail(j){
  <div class="prediction"><div class="line"><span>${icon(p?'sparkles':'pencil')}${p?'Model suggestion':'Human decision'} <small>${h(j.source||'Local ML')}</small></span>
  ${p?`<button id="json" aria-expanded="false">${icon('code')}JSON</button>`:''}</div>
  ${p?`<div class="line result"><strong>${h(p.category)}</strong><span>${pct(p.confidence)} confidence</span></div><div class="track"><i style="width:${pct(p.confidence)}"></i></div><p>${h(p.reason)}</p><pre hidden>${h(JSON.stringify(p,null,2))}</pre>`:`<p>${h(j.flag||'No suggestion available. Choose the best label.')}</p>`}</div>
- ${review(j)||(editing&&editable)?`<form id="decision" data-id="${h(j.id)}"><label for="category">${j.final?'Change label':'Your decision'}</label>
- <div class="actions"><select required id="category">${!pick?'<option value="">Choose a label</option>':''}${categories.map(c=>`<option ${c===pick?'selected':''}>${c}</option>`).join('')}</select>
+ ${matches.length?`<div class="phraseMatch"><strong>${icon('tag')} Your phrase ${matches.length===1?'matched':'rules matched'}</strong><p>${h(matches.join(' · '))} ${matches.length===1?'is ready for your approval.':'are possible labels. Choose one below.'}</p></div>`:''}
+ ${review(j)||(editing&&editable)?`<form id="decision" data-id="${h(j.id)}"><div class="line"><label for="category">${j.final?'Change label':'Your decision'}</label>${offline?`<button type="button" id="newLabel">${icon('plus')}New label</button>`:''}</div>
+ <div class="actions"><select required id="category">${labelOptions(pick)}</select>
  <button class="primary" ${j.final?'disabled':''} type="submit">${icon('check')}${state.mode==='gmail'?'Queue label':j.final?'Save change':'Save label'}</button></div>
- <p id="definition">${definitions[pick]||'Choose one of the five categories.'}</p>
+ <p id="definition">${h(labelMeaning(pick))}</p>
  <details><summary>${icon('pencil')}Add a review note</summary><input id="note" maxlength="140" aria-label="Review note" placeholder="Optional reason, without private details"></details>
  ${j.final?'<button type="button" id="cancelEdit">Cancel edit</button>':''}</form>`:
- `<div class="line saved"><span class="badge">${icon('tag')}${h(j.final||'Processing')}</span>${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
- <p>${h(definitions[j.final]||'')}${!editable?' Check Activity for the delivery status.':''}</p>`}</div>`;
+ `<div class="line saved"><span class="badge ${isCustom(j.final)?'userLabel':''}">${icon('tag')}${h(j.final||'Processing')}</span>${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
+ <p>${h(j.final?labelMeaning(j.final):'')}${!editable?' Check Activity for the delivery status.':''}</p>`}</div>`;
 }
 function modal(title,html){
  dlg.innerHTML=`<div class="line"><h2 id="dialogTitle">${title}</h2><button type="button" id="close" aria-label="Close">${icon('x')}</button></div>${html}<p role="status" id="feedback"></p>`;
@@ -161,7 +173,7 @@ document.addEventListener('change',e=>{
  if(e.target.closest('#configure'))adjust();
  if(e.target.id==='category'){
    const row=state.jobs.find(j=>j.id===$('#decision').dataset.id);
-   $('#definition').textContent=definitions[e.target.value]||'Choose a category.';
+   $('#definition').textContent=labelMeaning(e.target.value);
    $('#decision .primary').disabled=row.final===e.target.value;
    saveDraft();
  }
@@ -202,12 +214,14 @@ document.addEventListener('click',async e=>{
    }
    if(b.id==='reload'){resetView();await refresh();}
    if(d.resume){await api('resume',{id:d.resume});await refresh();}
- }catch(err){if(dlg.open)$('#feedback').textContent=err.message;else toast(err.message);}
+ }catch(err){actionError(err);}
 });
 document.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;busy=true;
  try{
-   if(e.target.id==='configure'){
+   if(e.target.id==='labelForm'&&offline){
+     saveLabelForm(e.target);
+   }else if(e.target.id==='configure'){
      const mode=$('input[name=mode]:checked').value;
      const s={mode,engine:mode==='manual'?'local':$('#engine').value,cutoff:Number($('#cutoff').value)};
      if(offline){state.settings=s;eventLog('Setup','settings',modes[mode]);save();}
@@ -223,6 +237,7 @@ document.addEventListener('submit',async e=>{
      const id=e.target.dataset.id,j=state.jobs.find(j=>j.id===id),category=$('#category').value,note=$('#note').value.trim();
      const isEdit=!!j.final;
      if(offline){
+       if(!categories.includes(category)&&!isCustom(category))throw Error('Choose an available label.');
        const from=j.final||j.prediction?.category||'Unclassified';
        if(isEdit)j.version=(j.version||0)+1;
        j.final=category;j.status='labeled';
@@ -234,7 +249,7 @@ document.addEventListener('submit',async e=>{
      if(innerWidth<800&&selected)$('#back').focus();else focusRow(selected);
      toast(category+' saved. Decision logged in Activity.');
    }
- }catch(err){if(dlg.open)$('#feedback').textContent=err.message;else toast(err.message);}
+ }catch(err){actionError(err);}
  finally{busy=false;}
 });
 async function init(){

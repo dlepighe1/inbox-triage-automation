@@ -14,7 +14,12 @@ with sync_playwright() as pw:
     page.goto((base/'Relay.html').as_uri())
     page.wait_for_timeout(180)
     assert not errors,errors
-    def click(sel):page.locator(sel).first.click()
+    def click(sel):
+        page.locator(sel).first.click()
+        if sel.startswith('[data-page='):
+            # The view transition replaces the navigation and the panels asynchronously.
+            page.locator('nav '+sel+'[aria-current="page"]').wait_for(state='visible')
+            page.evaluate("Promise.allSettled(document.getAnimations().map(a=>a.finished))")
     def snap(name):
         page.mouse.move(0,0)
         page.evaluate("document.fonts.ready")
@@ -40,7 +45,7 @@ with sync_playwright() as pw:
     click('#mode')
     click('#configure .primary')
     assert page.input_value('#category')=='Requests' and page.input_value('#note')=='Direct question without a deadline.'
-    click('form button')
+    click('#decision .primary')
     assert page.locator('.row').count()==3
     page.reload()
     click('[data-page="activity"]')
@@ -54,7 +59,7 @@ with sync_playwright() as pw:
     click('[data-id="sample-5"]')
     click('#edit')
     page.select_option('#category','Updates')
-    click('form button')
+    click('#decision .primary')
     assert page.locator('.saved').inner_text().startswith('Updates')
     assert '99.9%' not in page.locator('[data-id="sample-5"].row').inner_text()
     click('[data-page="activity"]')
@@ -65,7 +70,7 @@ with sync_playwright() as pw:
     click('#sample button')
     assert not page.locator('#json').count()
     page.select_option('#category','Important')
-    click('#decision button')
+    click('#decision .primary')
     assert page.locator('.row').count()==10
     for mode,count in [('assisted',9),('manual',9),('automatic',4)]:
         click('#mode')

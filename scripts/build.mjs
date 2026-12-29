@@ -42,6 +42,6 @@ const standalone=`<div id="app"><header><div class="brand"><i>${icons['mail-fast
 write('Guide.html',shell.split('<div id="app">')[0].replace('Relay • Inbox triage','How Relay works')+standalone+licenses);
 const page=shell
  .replace('/*ICONS*/',()=>JSON.stringify(icons))
- .replace('/*POLICY*/',()=>['src/policy.mjs','src/inboxes.mjs'].map(p=>txt(p).replaceAll('export ','')).join('\n'))
- .replace('/*APP*/',()=>txt('src/ui.js').replace('/*GUEST*/',()=>'\nconst guideHTML='+JSON.stringify(guide)+';\n'+txt('src/guest.js')));
+ .replace('/*POLICY*/',()=>['src/policy.mjs','src/inboxes.mjs','src/labels.mjs'].map(p=>txt(p).replaceAll('export ','')).join('\n'))
+ .replace('/*APP*/',()=>txt('src/ui.js').replace('/*GUEST*/',()=>'\nconst guideHTML='+JSON.stringify(guide)+';\n'+txt('src/guest.js')+'\n'+txt('src/label-ui.js')));
 write('Relay.html',page+licenses);

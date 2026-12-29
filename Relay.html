@@ -312,6 +312,58 @@ html:has(.reader){scroll-behavior:smooth}
 .flow svg{color:var(--a);margin:2px}
 .flow .sidepath{margin-top:21px;border-style:dashed!important}
 @media(max-width:440px){.flow{font-size:13px}.flow small{font-size:12px}}
+
+/* Label tools and review guidance */
+#labels{margin-left:auto}
+#labels+#sim{margin-left:0}
+#labels:hover svg{transform:rotate(-12deg)}
+#newLabel,.queueHelp button{background:none;padding:0 2px;color:var(--a);min-height:28px;font-size:14px}
+#newLabel{gap:5px}
+.queueHelp{margin:12px 6px 0;padding:12px 13px;border-radius:12px;background:#10223980;display:flex;align-items:start;gap:10px}
+.queueHelp svg{color:#ffdda1;margin-top:2px}
+.queueHelp p{font-size:14px}
+.queueHelp strong{color:var(--ink);display:block;margin-bottom:4px}
+.queueHelp button{display:inline;min-height:0}
+.entry .eventMail{padding:0;background:none;box-shadow:none;min-height:24px;white-space:normal;text-align:left;overflow-wrap:anywhere;font-size:15px;display:block}
+.entry .eventMail:hover{text-decoration:underline}
+.settingNav button{padding-inline:6px}
+#labelForm .line{margin:2px 0 6px}
+#labelForm>p{font-size:15px;margin:8px 0 14px}
+#labelForm label{display:flex;align-items:center;gap:8px}
+#labelForm label small{color:var(--muted)}
+#labelForm input[readonly]{color:var(--muted)}
+#labelForm input+small,.labelFoot{margin-top:10px}
+#labelForm #matchPreview{color:var(--a);font-size:14px;margin-bottom:0}
+#labelForm #matchPreview:empty{display:none}
+.badge.userLabel,.entry b.userLabel{background:#6456aa61;color:#eee3ff;box-shadow:inset 0 0 0 1px #c3b3ff63;overflow-wrap:anywhere;white-space:normal}
+.row-meta .userLabel{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:clamp(88px,10vw,155px)}
+.saved .userLabel{min-width:0}
+.myLabels{font-size:14px;margin-top:24px}
+.labelRow{display:flex;align-items:center;gap:7px;padding:10px 0;border-bottom:1px solid var(--line)}
+.labelRow>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.labelRow small{margin:5px 0 0}
+.labelRow button{width:36px;min-height:36px;padding:0;background:var(--sub)}
+.labelRow button:hover{background:#c9faff1e}
+.labelFoot{line-height:1.6}
+.phraseMatch{padding:12px 14px;border-radius:12px;background:#9b8aff15;box-shadow:inset 0 0 0 1px #c3b3ff38;margin:-6px 0 18px;font-size:14px}
+.phraseMatch strong{color:#e1d7ff;display:flex;align-items:center;gap:7px}
+.phraseMatch p{margin:4px 0 0}
+@media(max-width:750px){.simBar span{display:none}}
+@media(max-width:470px){
+ .settingNav{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+ .settingNav button{grid-column:span 2;font-size:14px;padding:0 3px}
+ .settingNav button:nth-last-child(-n+2){grid-column:span 3}
+ .simBar button{padding-inline:6px}
+ .simBar #labels svg{display:none}
+ .simBar{flex-wrap:wrap}
+ .simBar #mailbox{min-width:0;white-space:normal;text-align:left}
+ .row-meta .userLabel{max-width:105px}
+}
+@media(max-width:345px){
+ .simBar #mailbox{width:100%;justify-content:space-between}
+ #labels,.simBar #sim{flex:1}
+ .settingNav button{font-size:13px}
+}
 </style></head>
 <body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -539,13 +591,50 @@ function describeAlert(t){
  return ['Run failed','An automatic n8n run stopped. Open the reported run in n8n, check the failed step and its connection, then retry after fixing the cause.','danger'];
 }
 
+// Guest-only labels. The five model categories and the n8n service stay fixed.
+const normalized=value=>value.normalize('NFKC').trim().replace(/\s+/gu,' ');
+const fold=value=>normalized(value).toLowerCase();
+const unsafeText=/[\p{Cc}\p{Cf}<>]/u;
+function createLabel(input,existing,base){
+  const name=normalized(input.name);
+  if(!name||name.length>32||unsafeText.test(name)||!/[\p{L}\p{N}]/u.test(name))
+    throw Error('Enter a label with a letter or number, up to 32 characters. Leave out angle brackets and hidden characters.');
+  const taken=[...base,...existing.map(l=>l.name),'Review','Needs review','All mail','Labeled','Safety flag','Unclassified','Manual','Alert','Skipped','Processing'];
+  if(taken.some(n=>fold(n)===fold(name)))throw Error('That name is already a label or status. Choose a different name.');
+  const description=normalized(input.description||'');
+  if(description.length>120||unsafeText.test(description))throw Error('Use a description up to 120 characters, without angle brackets or hidden characters.');
+  const phrases=[...new Set((input.phrases||'').split(',').map(fold).filter(Boolean))];
+  if(phrases.length>8||phrases.some(p=>p.length>48||unsafeText.test(p)||!/[\p{L}\p{N}]/u.test(p)))
+    throw Error('Use up to eight phrases with a letter or number, at most 48 characters each. Leave out angle brackets and hidden characters.');
+  return {name,description,phrases};
+}
+function containsPhrase(text,phrase){
+  // Literal text only. A word such as "rent" must not match "current".
+  const word=c=>/[\p{L}\p{N}\p{M}]/u.test(c||'');
+  for(let i=text.indexOf(phrase);i!==-1;i=text.indexOf(phrase,i+1)){
+    if((!word(phrase[0])||!word(text[i-1]))&&(!word(phrase.at(-1))||!word(text[i+phrase.length])))return true;
+  }
+  return false;
+}
+function labelMatches(mail,labels){
+  if(!labels.length)return [];
+  const parts=[fold(mail.subject),fold(mail.text)];
+  return labels.filter(l=>l.phrases.some(p=>parts.some(t=>containsPhrase(t,p)))).map(l=>l.name);
+}
+function applyLabelRules(mail,decision,labels,mode,flags){
+  if(mode==='manual'||flags.unsafe||flags.empty||!decision.prediction)return decision;
+  const suggestions=labelMatches(mail,labels);
+  if(!suggestions.length)return decision;
+  return {...decision,status:'review',flag:decision.flag||'Custom label match',suggestions};
+}
+
  const $=s=>document.querySelector(s),app=$('#app'),notice=$('#notice'),dlg=$('dialog');
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=s=>icons[s]||'';
 const offline=location.protocol==='file:'||!(location.hostname==='127.0.0.1'&&['4391','4392','4393'].includes(location.port));
 const key='relay.desk.v2';
 let dataset='work', mails=samples;
-let state={jobs:[],events:[],mode:offline?'offline':'server',settings:{...defaultSettings}};
+let state={jobs:[],events:[],labels:[],mode:offline?'offline':'server',settings:{...defaultSettings}};
 let page='inbox',filter='all',query='',selected='',editing=false,busy=false,loaded=false,timer,sort=false;
 const pct=v=>Math.round(v*1000)/10+'%';
 const title=j=>j.subject||'Gmail message '+j.id;
@@ -569,12 +658,20 @@ function eventLog(kind,id,detail){state.events.unshift({kind,id,detail,stamp:Dat
 function toast(text){
  notice.textContent=text;notice.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>notice.classList.remove('show'),3400);
 }
+function actionError(err){
+ if(!dlg.open){toast(err.message);return;}
+ const feedback=$('#feedback');
+ feedback.textContent=err.message;
+ feedback.scrollIntoView({block:'nearest'});
+}
 function receive(mail){
  if(state.jobs.some(j=>j.id===mail.id)){eventLog('Skipped',mail.id,'Duplicate delivery');return false;}
  const manual=state.settings.mode==='manual';
- const d=route(manual?null:classify(mail),inspect(mail),state.settings),final=d.status==='ready'?d.prediction.category:null;
+ const flags=inspect(mail);
+ const d=applyLabelRules(mail,route(manual?null:classify(mail),flags,state.settings),customLabels(),state.settings.mode,flags);
+ const final=d.status==='ready'?d.prediction.category:null;
  state.jobs.push({...mail,...d,final,version:0,status:final?'labeled':'review',created:Date.now(),source:manual?'Manual':'Local ML'});
- eventLog(final?'Labeled':'Review',mail.id,d.flag||final);
+ eventLog(final?'Labeled':'Review',mail.id,d.suggestions?d.flag+' · '+d.suggestions.join(', '):d.flag||final);
  if(final==='Important')eventLog('Alert',mail.id,'Important message');
  return true;
 }
@@ -588,7 +685,7 @@ async function api(path,body){
 }
 function filtered(){
  const list=state.jobs.filter(j=>(filter==='all'||(filter==='review'?review(j):j.status==='labeled'))&&
-   [j.sender,j.subject,j.id,j.flag,j.final,j.prediction?.category].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
+   [j.sender,j.subject,j.id,j.flag,j.final,j.prediction?.category,review(j)?j.suggestions?.join(' '):''].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
  return sort?list.sort((a,b)=>(a.prediction?.confidence??-1)-(b.prediction?.confidence??-1)):list;
 }
 function resetView(){selected='';editing=false;query='';sort=false;}
@@ -612,6 +709,7 @@ function render(){
 }
 function inbox(){
  return `<section class="desk"><div class="glass list"><div class="tabs">${[['all','All mail'],['review','Needs review'],['labeled','Labeled']].map(([k,v])=>`<button data-filter="${k}" aria-pressed="${k===filter}">${v}</button>`).join('')}</div>
+ ${filter==='review'?`<div class="queueHelp">${icon('clock')}<p><strong>Waiting for you</strong>Check the message and choose a label. Saving it clears it from this list and records your choice in <button data-page="activity">Activity</button>.</p></div>`:''}
  <div class="lookup"><label>${icon('search')}<input type="search" id="search" aria-label="Search mail" placeholder="Search messages or labels" value="${h(query)}"></label>
  <button id="sort" title="Lowest confidence first" aria-label="Lowest confidence first" aria-pressed="${sort}">${icon('arrows-sort')}</button></div>
  <div class="rows"></div></div><article class="glass"></article></section>`;
@@ -628,7 +726,7 @@ function drawDesk(){
   const status=review(j)?(danger?'Safety flag':'Review'):j.status==='labeled'?j.final:j.status;
   return `<button class="row" data-id="${h(j.id)}" aria-pressed="${j===current}">
   ${avatar(j)}<span class="who"><strong>${h(name(j))}</strong><span>${h(title(j))}</span></span>
-  <span class="row-meta"><span class="badge ${danger?'danger':review(j)?'hold':j.final==='Important'?'important':''}">${h(status)}</span>
+  <span class="row-meta"><span class="badge ${danger?'danger':review(j)?'hold':j.final==='Important'?'important':isCustom(j.final)?'userLabel':''}" title="${h(status)}">${h(status)}</span>
   ${j.final&&j.final!==j.prediction?.category?'Manual':j.prediction?pct(j.prediction.confidence):'Manual'}</span></button>`;
  }).join('')||`<div class="empty">${state.jobs.length?'No messages match this view.':state.mode==='server'?'Run 01-demo in n8n and refresh.':'Waiting for the next inbox poll.'}</div>`;
  const draft=current&&drafts.get(current.id);
@@ -636,12 +734,14 @@ function drawDesk(){
  $('article').innerHTML=current?detail(current):`<div class="empty">${icon('mail-check')}<h2>No message selected</h2><p>Switch views or clear the search.</p></div>`;
  if(draft&&$('#decision')){
    $('#category').value=draft.label;$('#note').value=draft.note;$('#decision details').open=draft.open;
-   $('#definition').textContent=definitions[draft.label]||'Choose a category.';
+   $('#definition').textContent=labelMeaning(draft.label);
    $('#decision .primary').disabled=current.final===draft.label;
  }
 }
 function detail(j){
- const p=j.prediction,risk=j.flag?.includes('injection'),pick=j.final||(!risk&&p?.category);
+ const p=j.prediction,risk=j.flag?.includes('injection');
+ const matches=review(j)?(j.suggestions||[]).filter(isCustom):[];
+ const pick=j.final||(!risk&&(matches.length?matches.length===1&&matches[0]:p?.category));
  const editable=j.status==='labeled'||(j.status==='ready'&&!j.attempts);
  return `<button id="back">${icon('arrow-left')}Back to mail</button>
  <div class="paper"><div class="identity">${avatar(j)}<span><strong>${h(name(j))}</strong><small>${state.mode==='preview'?'Private excerpt':j.sender?dataset==='upload'&&j.id.startsWith('upload-')?'Imported message':'Simulated message':'Connected mailbox'}</small></span>
@@ -652,14 +752,15 @@ function detail(j){
  <div class="prediction"><div class="line"><span>${icon(p?'sparkles':'pencil')}${p?'Model suggestion':'Human decision'} <small>${h(j.source||'Local ML')}</small></span>
  ${p?`<button id="json" aria-expanded="false">${icon('code')}JSON</button>`:''}</div>
  ${p?`<div class="line result"><strong>${h(p.category)}</strong><span>${pct(p.confidence)} confidence</span></div><div class="track"><i style="width:${pct(p.confidence)}"></i></div><p>${h(p.reason)}</p><pre hidden>${h(JSON.stringify(p,null,2))}</pre>`:`<p>${h(j.flag||'No suggestion available. Choose the best label.')}</p>`}</div>
- ${review(j)||(editing&&editable)?`<form id="decision" data-id="${h(j.id)}"><label for="category">${j.final?'Change label':'Your decision'}</label>
- <div class="actions"><select required id="category">${!pick?'<option value="">Choose a label</option>':''}${categories.map(c=>`<option ${c===pick?'selected':''}>${c}</option>`).join('')}</select>
+ ${matches.length?`<div class="phraseMatch"><strong>${icon('tag')} Your phrase ${matches.length===1?'matched':'rules matched'}</strong><p>${h(matches.join(' · '))} ${matches.length===1?'is ready for your approval.':'are possible labels. Choose one below.'}</p></div>`:''}
+ ${review(j)||(editing&&editable)?`<form id="decision" data-id="${h(j.id)}"><div class="line"><label for="category">${j.final?'Change label':'Your decision'}</label>${offline?`<button type="button" id="newLabel">${icon('plus')}New label</button>`:''}</div>
+ <div class="actions"><select required id="category">${labelOptions(pick)}</select>
  <button class="primary" ${j.final?'disabled':''} type="submit">${icon('check')}${state.mode==='gmail'?'Queue label':j.final?'Save change':'Save label'}</button></div>
- <p id="definition">${definitions[pick]||'Choose one of the five categories.'}</p>
+ <p id="definition">${h(labelMeaning(pick))}</p>
  <details><summary>${icon('pencil')}Add a review note</summary><input id="note" maxlength="140" aria-label="Review note" placeholder="Optional reason, without private details"></details>
  ${j.final?'<button type="button" id="cancelEdit">Cancel edit</button>':''}</form>`:
- `<div class="line saved"><span class="badge">${icon('tag')}${h(j.final||'Processing')}</span>${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
- <p>${h(definitions[j.final]||'')}${!editable?' Check Activity for the delivery status.':''}</p>`}</div>`;
+ `<div class="line saved"><span class="badge ${isCustom(j.final)?'userLabel':''}">${icon('tag')}${h(j.final||'Processing')}</span>${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
+ <p>${h(j.final?labelMeaning(j.final):'')}${!editable?' Check Activity for the delivery status.':''}</p>`}</div>`;
 }
 function modal(title,html){
  dlg.innerHTML=`<div class="line"><h2 id="dialogTitle">${title}</h2><button type="button" id="close" aria-label="Close">${icon('x')}</button></div>${html}<p role="status" id="feedback"></p>`;
@@ -702,7 +803,7 @@ document.addEventListener('change',e=>{
  if(e.target.closest('#configure'))adjust();
  if(e.target.id==='category'){
    const row=state.jobs.find(j=>j.id===$('#decision').dataset.id);
-   $('#definition').textContent=definitions[e.target.value]||'Choose a category.';
+   $('#definition').textContent=labelMeaning(e.target.value);
    $('#decision .primary').disabled=row.final===e.target.value;
    saveDraft();
  }
@@ -743,12 +844,14 @@ document.addEventListener('click',async e=>{
    }
    if(b.id==='reload'){resetView();await refresh();}
    if(d.resume){await api('resume',{id:d.resume});await refresh();}
- }catch(err){if(dlg.open)$('#feedback').textContent=err.message;else toast(err.message);}
+ }catch(err){actionError(err);}
 });
 document.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;busy=true;
  try{
-   if(e.target.id==='configure'){
+   if(e.target.id==='labelForm'&&offline){
+     saveLabelForm(e.target);
+   }else if(e.target.id==='configure'){
      const mode=$('input[name=mode]:checked').value;
      const s={mode,engine:mode==='manual'?'local':$('#engine').value,cutoff:Number($('#cutoff').value)};
      if(offline){state.settings=s;eventLog('Setup','settings',modes[mode]);save();}
@@ -764,6 +867,7 @@ document.addEventListener('submit',async e=>{
      const id=e.target.dataset.id,j=state.jobs.find(j=>j.id===id),category=$('#category').value,note=$('#note').value.trim();
      const isEdit=!!j.final;
      if(offline){
+       if(!categories.includes(category)&&!isCustom(category))throw Error('Choose an available label.');
        const from=j.final||j.prediction?.category||'Unclassified';
        if(isEdit)j.version=(j.version||0)+1;
        j.final=category;j.status='labeled';
@@ -775,7 +879,7 @@ document.addEventListener('submit',async e=>{
      if(innerWidth<800&&selected)$('#back').focus();else focusRow(selected);
      toast(category+' saved. Decision logged in Activity.');
    }
- }catch(err){if(dlg.open)$('#feedback').textContent=err.message;else toast(err.message);}
+ }catch(err){actionError(err);}
  finally{busy=false;}
 });
 async function init(){
@@ -798,7 +902,7 @@ async function init(){
  },10000);
 }
 
-const guideHTML="<div class=\"reader\"><aside class=\"glass\" aria-label=\"Chapters\"><a href=\"#chapter-1\">A two-minute tour</a><a href=\"#chapter-2\">Choose a mailbox</a><a href=\"#chapter-3\">Bring a CSV or JSON file</a><a href=\"#chapter-4\">Rules and valid decisions</a><a href=\"#chapter-5\">How n8n connects the steps</a><a href=\"#chapter-6\">01 · Sample workflow</a><a href=\"#chapter-7\">02 · Live Gmail workflow</a><a href=\"#chapter-8\">03 · Failed run alert</a><a href=\"#chapter-9\">04 · Private Gmail preview</a><a href=\"#chapter-10\">What alerts and tags mean</a><a href=\"#chapter-11\">Reliability and privacy</a></aside><section class=\"glass\"><h2 id=\"chapter-1\">A two-minute tour</h2>\n<p>Relay sorts an inbox into five categories. You decide how much to automate. No workflow sends, replies to, archives or deletes mail.</p>\n<ol><li>Open <strong>Inbox</strong>. All mail shows every message, including those still waiting for a decision. The default work inbox starts with nine examples. Four need review under the default rules.</li><li>Choose <strong>Needs review</strong> and open Alex Rivera’s message. Read the request. The sender asks for help without a deadline. Pick <strong>Requests</strong>, add an optional note and save. The row leaves the review list. Find it under <strong>Labeled</strong>.</li><li>Open <strong>Activity</strong>. Look for the earlier suggestion, your decision and your note. You can still use <strong>Edit label</strong> from the inbox. Corrections record your judgment without retraining the model.</li><li>Return to <strong>Inbox</strong>. Choose <strong>Run simulation</strong> and try <strong>Delivery failure</strong>. After three attempts, open the alert and choose <strong>Restore delivery</strong>. Look for one new message. Try <strong>Duplicate delivery</strong> to see an existing ID skipped.</li></ol>\n<h2 id=\"chapter-2\">Choose a mailbox</h2>\n<p><strong>Guest demo</strong> runs on your device. The Sim account is already open. It imitates an inbox with incoming messages, labels and failures. The public site runs the same local classifier as the workflow. It does not connect to n8n or Google.</p>\n<p><strong>Settings → Inboxes</strong> lets you choose Work &amp; interviews, Orders &amp; payments, Campus life or a file. Check the selection, choose <strong>Switch &amp; reload</strong> and confirm. Cancel keeps your current work. Confirming replaces the messages, notes and history in this tab and keeps the classification rules.</p>\n<p><strong>Settings → Sim account</strong> lets you add a fictional request, test suspicious wording, replay a message or simulate an outage. <strong>Try a message</strong> accepts a subject of 1–180 characters and a message of 1–1,600 characters and lets you change the mode for just that message. Use fictional text. <strong>Replay batch</strong> repeats the original set plus its first message. <strong>Reset inbox</strong> rebuilds the original set with your current rules and clears additions and activity.</p>\n<p><strong>Settings → Gmail</strong> links to a private test on your own computer. Connect a test Gmail account inside your own n8n. Preview reads at most ten messages per run and simulates changes. The separate live workflow can apply labels. You never enter Google credentials in the guest demo.</p>\n<h2 id=\"chapter-3\">Bring a CSV or JSON file</h2>\n<p>Choose <strong>Settings → Inboxes</strong>. Download an example, edit it and select the file. Relay checks every row before you confirm. A message number in an error identifies the row to fix. Invalid files leave the inbox unchanged.</p>\n<ul><li>Use a UTF-8 CSV or JSON file, up to 1 MiB and 1–200 messages. In CSV, put field names on the first line. Wrap text containing a comma, quote or line break in double quotes. Write a quote inside that text twice.</li><li><strong>subject</strong> is required. Use 1–250 characters of plain text.</li><li><strong>text</strong> is required. Use 1–1,600 characters. The name <strong>body</strong> also works.</li><li><strong>sender</strong> is optional. Use up to 100 characters. The name <strong>from</strong> also works. A blank name displays as Imported sender.</li><li><strong>id</strong> is optional. Give each supplied ID a unique value up to 120 characters. Use text or a safe whole number. Relay assigns internal IDs after checking duplicates.</li><li>Leave out extra columns, duplicate headings, hidden control characters, attachments and account details. Use just one name per field. Header names ignore case. Surrounding spaces are trimmed.</li></ul>\n<p>A two-column CSV starts with <code>subject,text</code>. One valid next line is <code>Budget,Please approve the budget by Friday.</code></p>\n<p>For JSON, use a list of objects or a list under <code>messages</code>. A complete example is <code>[{\"subject\":\"Budget\",\"text\":\"Please approve the budget by Friday.\"}]</code></p>\n<p>After reload, each row appears once under All mail with a label or a review status. Check Activity to see why the first row’s deliberate replay was skipped.</p>\n<h2 id=\"chapter-4\">Rules and valid decisions</h2>\n<p>Use <strong>Settings → Rules</strong> or the mode button. A change applies to new mail. Existing decisions keep their original settings. In the guest demo, reset the inbox to rerun the whole set.</p>\n<ul><li><strong>Automatic</strong> can label a message after the safety checks. Set a whole-number threshold from 85% to 100%. The default is 85%. A score below the threshold goes to review.</li><li><strong>Assisted</strong> shows a suggestion and waits for your approval every time.</li><li><strong>Manual</strong> skips the model. You choose every label. Use a note of up to 140 characters, without private details.</li></ul>\n<p>Choose exactly one category.</p>\n<ul><li><strong>Important</strong> means the sender asks you to do a specific thing by a stated deadline. “Please approve the budget by Friday” qualifies. The word “urgent” alone is insufficient.</li><li><strong>Requests</strong> means someone asks you to act without a stated deadline.</li><li><strong>Updates</strong> covers news, schedule changes and status messages with no action requested.</li><li><strong>Receipts</strong> records a completed order, payment or refund.</li><li><strong>Promotions</strong> covers optional offers and advertising. A sale ending Friday alone does not require action.</li></ul>\n<p>Open <strong>JSON</strong> to inspect a model suggestion. A valid answer has exactly three fields. <strong>category</strong> matches one of the five names. <strong>confidence</strong> is a number from 0 to 1, shown as a percentage. <strong>reason</strong> is a short, nonempty line of up to 120 characters without angle brackets or control characters. A high score can still be wrong.</p>\n<p>A valid example is <code>{\"category\":\"Requests\",\"confidence\":0.79,\"reason\":\"A reply is requested without a deadline.\"}</code>. At 85%, a person must review this example.</p>\n<h2 id=\"chapter-5\">How n8n connects the steps</h2>\n<p>Read the workflow boxes from left to right. A <strong>trigger</strong> starts a run. Each arrow carries a message or decision to the next box. A question has two exits. Each message follows the exit matching its answer. A box at the end can simply mark where that path stops.</p>\n<p><strong>The shared record</strong> connects three activities that can happen at different times. Intake saves a message ID and checks the rules. The reviewer can decide later. In live mode, a separate clock picks up approved decisions. A slow review never holds up the next arrival.</p>\n<p><strong>The four files are separate routes.</strong> Use 01 for made-up messages or 04 for a private rehearsal. Use 02 with 03 for live testing. Running one does not launch the other three. The guest site lets you see these decisions without installing anything.</p>\n<p>Follow one message through the live route below. Every approval goes to the same delivery queue. A failed automatic run also starts the alert workflow.</p><figure class=\"flow\">\n <figcaption>How one Gmail message travels through Relay</figcaption>\n <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-mail-fast\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M3 7h3\" />\n  <path d=\"M3 11h2\" />\n  <path d=\"M9.02 8.801l-.6 6a2 2 0 0 0 1.99 2.199h7.98a2 2 0 0 0 1.99 -1.801l.6 -6a2 2 0 0 0 -1.99 -2.199h-7.98a2 2 0 0 0 -1.99 1.801\" />\n  <path d=\"M9.8 7.5l2.982 3.28a3 3 0 0 0 4.238 .202l3.28 -2.982\" />\n</svg><strong>Incoming message</strong><small>Check its ID. Skip a repeat.</small></div>\n <svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-chevron-down\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M6 9l6 6l6 -6\" />\n</svg>\n <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-cpu\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12\" />\n  <path d=\"M9 9h6v6h-6l0 -6\" />\n  <path d=\"M3 10h2\" />\n  <path d=\"M3 14h2\" />\n  <path d=\"M10 3v2\" />\n  <path d=\"M14 3v2\" />\n  <path d=\"M21 10h-2\" />\n  <path d=\"M21 14h-2\" />\n  <path d=\"M14 21v-2\" />\n  <path d=\"M10 21v-2\" />\n</svg><strong>Decision checks</strong><small>Read the rules, score and safety flags.</small></div>\n <svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-chevron-down\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M6 9l6 6l6 -6\" />\n</svg>\n <div class=\"fork\">\n  <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-circle-check\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" />\n  <path d=\"M9 12l2 2l4 -4\" />\n</svg><strong>Clear decision</strong><small>Accept the suggestion.</small></div>\n  <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-pencil\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" />\n  <path d=\"M13.5 6.5l4 4\" />\n</svg><strong>Needs review</strong><small>You choose the label.</small></div>\n </div>\n <svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-chevron-down\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M6 9l6 6l6 -6\" />\n</svg>\n <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-tag\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />\n  <path d=\"M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3\" />\n</svg><strong>Approved queue</strong><small>Apply the label and check Gmail’s reply.</small></div>\n <div class=\"sidepath\"><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-bell\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\" />\n  <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" />\n</svg><strong>Alerts</strong><small>Important decisions and failed runs appear here.</small></div>\n</figure>\n<h2 id=\"chapter-6\">01 · Sample workflow</h2>\n<p>You need a local Relay demo running on port 4391 and the 01-demo file open in n8n. No email account is required.</p>\n<ol><li><strong>Start demo → 9 samples + 1 replay.</strong> Press Execute Workflow. Relay returns nine fictional IDs and repeats the first one.</li><li><strong>Claim once → First delivery?</strong> Relay saves the ID before scoring. A known ID follows Skip duplicate and records a skip. A new ID continues with the selected rules.</li><li><strong>Score locally.</strong> The local model reads the subject and excerpt and returns the three fields above. Manual mode passes only the ID. When an optional external model is enabled privately, Relay requests its prediction during intake and skips a second score.</li><li><strong>Validate and record → Needs review?</strong> Relay checks the answer, the threshold and safety signals. Uncertain decisions finish at Review queue. A passing choice finishes at Demo label recorded. These last boxes mark outcomes already saved in Relay.</li><li><strong>Check the local inbox.</strong> A fresh run with the defaults yields five labeled messages, four needing review and one skipped delivery. A second run skips all ten deliveries. Existing corrections survive.</li></ol>\n<h2 id=\"chapter-7\">02 · Live Gmail workflow</h2>\n<p>Use a dedicated test account, five custom Gmail labels, a private connection to Relay on port 4392 and workflow 03 linked for errors. Use the same Gmail account in every Gmail box. Start in Assisted mode.</p>\n<ol><li><strong>New inbox mail → Limit untrusted data.</strong> Every minute the trigger looks for new inbox messages, read or unread. It passes the message ID, up to 250 characters of subject and up to 1,600 characters of the available preview text. An excerpt can omit the real deadline.</li><li><strong>Claim once → First delivery?</strong> A saved ID stops at Skip duplicate. A new message takes the same scoring and checking path as 01. Relay retains the decision and ID. Open the original in the correct Gmail account to read the full message.</li><li><strong>Needs review?</strong> A hold waits for your choice. A passing decision ends at Label queued. A human decision joins this same queue. In this mode, Queue label means delivery is still pending.</li><li><strong>Every minute → Lease one label.</strong> A separate clock reserves one waiting decision for up to five minutes. If none is ready, there is nothing to apply. This clock can run while more mail arrives.</li><li><strong>Add approved label → Replace prior Relay label?</strong> Gmail receives only the mapped custom label. For a correction, the new label goes on first. Remove prior Relay label removes only the previous mapped label. Other labels stay in place.</li><li><strong>Verify and close.</strong> Relay checks the returned message ID, labels and current reservation. A verified change appears as Labeled. Missing confirmation leads to retries and then a pause. Check Gmail before retrying a blocked change.</li></ol>\n<h2 id=\"chapter-8\">03 · Failed run alert</h2>\n<p>You need the Relay service on port 4392, its private connection and the failure workflow selected in the live workflow’s settings.</p>\n<ol><li><strong>Failed execution.</strong> An automatic run stops with an error. n8n starts this separate path. Pressing Execute Workflow manually does not test the automatic failure trigger.</li><li><strong>Alert local operator.</strong> The workflow sends a run identifier to the local service. The notice contains no message body. Look in Alerts and the local service console.</li><li><strong>Investigate.</strong> Find the run in n8n, check the failing step and reconnect the affected service before retrying. If Relay itself is down the notice may never arrive. Use a separate uptime monitor for real use.</li></ol>\n<h2 id=\"chapter-9\">04 · Private Gmail preview</h2>\n<p>You need your own n8n, a Gmail test credential, a private Relay connection and the preview service on port 4393. Choose Settings → Gmail for the setup link. This workflow contains one Gmail read operation and no Gmail changes.</p>\n<ol><li><strong>Start preview → Read ten inbox messages.</strong> Run manually. You receive up to ten inbox items, including read and unread mail. An empty inbox produces no rows.</li><li><strong>Keep short excerpts → Reserve preview ID.</strong> Relay keeps the ID, subject and short excerpt in memory. The displayed sender is Gmail preview.</li><li><strong>New preview message?</strong> A known ID ends at Skip repeated ID. A new arrival continues to Score or bypass. Use Automatic, Assisted or Manual. The preview runs locally and has no OpenRouter connection.</li><li><strong>Record simulated label.</strong> Review the choice, save a correction and inspect Activity. A label appears only in the preview. Run again to see skips. Stopping the service clears its records. Close the n8n editor after testing because it can display the original inputs.</li></ol>\n<h2 id=\"chapter-10\">What alerts and tags mean</h2>\n<p><strong>Alerts</strong> are notices inside Relay. Expand a row for the cause and next action. The count includes past notices in the displayed history. Editing a label keeps the earlier notice as part of the record. <strong>Activity</strong> includes ordinary decisions, corrections and skips too.</p>\n<ul><li><strong>Important</strong> means an Important decision was recorded. Check the task and deadline. In live mode, confirm delivery in Activity.</li><li><strong>Review</strong> means the decision needs you. Look for a low score, incomplete text, an unclear request or a possible deadline. Assisted and Manual also hold messages.</li><li><strong>Safety flag</strong> means the message may be trying to control the classifier. Ignore those instructions and judge the actual request. The model has no account tools. Pattern checks can miss disguised instructions.</li><li><strong>Scoring</strong> means an ID is reserved. <strong>Scoring stopped</strong> means no result came back in five minutes. Review manually.</li><li><strong>Model unavailable</strong> means the optional provider failed or its answer failed validation. Review manually and test the connection.</li><li><strong>Ready</strong> or <strong>Queued</strong> means approved and waiting. <strong>Leased</strong> means a delivery attempt is in progress. <strong>Waiting for Gmail</strong> means Relay could not confirm the change and will retry.</li><li><strong>Blocked</strong> or <strong>Delivery paused</strong> means three delivery windows passed without confirmation. Inspect Gmail and the label mapping, then choose Retry label in Activity.</li><li><strong>Run failed</strong> points to the failed automation. <strong>Simulated outage</strong> is the practice case. Restore delivery to finish it without contacting Gmail.</li></ul>\n<h2 id=\"chapter-11\">Reliability and privacy</h2>\n<p>A repeated message ID is skipped while its record exists. Retrying a label can repeat a request when confirmation is lost. Relay checks the final label state before marking success. The workflow allows three attempts on configured service calls. If the process stops before saving an ID, check the source inbox for missed mail.</p>\n<p>Guest messages and notes stay in browser tab storage. Reloading keeps them. Switching inboxes clears the previous set. Use made-up or anonymized data because a browser can restore closed tabs. The hosted counter receives only a first-visit flag. It stores daily totals of tab opens and estimated browsers, with no message text, names or account IDs in the counter. A refresh or inbox switch in the same tab on the same UTC day does not add another open. Blocked storage, shared devices, bots and cleared browser data affect the estimates.</p>\n<p>In the live service the local decision database persists. Protect the computer and never publish that database. The local console shows up to 300 recent activity records, including alerts. The live and sample services can use OpenRouter only after private configuration and consent. If enabled, subjects and excerpts can go to the selected provider and incur charges. Keep the local model for sensitive tests.</p>\n<p>The guest site demonstrates the decision process. It cannot prove that Gmail credentials, automatic error routing or real label changes work in a particular installation. Complete the private acceptance checklist before relying on them.</p></section></div>";
+const guideHTML="<div class=\"reader\"><aside class=\"glass\" aria-label=\"Chapters\"><a href=\"#chapter-1\">A two-minute tour</a><a href=\"#chapter-2\">Choose a mailbox</a><a href=\"#chapter-3\">Needs review and Activity</a><a href=\"#chapter-4\">Create your own labels</a><a href=\"#chapter-5\">Bring a CSV or JSON file</a><a href=\"#chapter-6\">Rules and valid decisions</a><a href=\"#chapter-7\">How n8n connects the steps</a><a href=\"#chapter-8\">01 · Sample workflow</a><a href=\"#chapter-9\">02 · Live Gmail workflow</a><a href=\"#chapter-10\">03 · Failed run alert</a><a href=\"#chapter-11\">04 · Private Gmail preview</a><a href=\"#chapter-12\">What alerts and tags mean</a><a href=\"#chapter-13\">Reliability and privacy</a></aside><section class=\"glass\"><h2 id=\"chapter-1\">A two-minute tour</h2>\n<p>Relay begins with five categories. In the guest demo you can also create your own labels. You decide how much to automate. No workflow sends, replies to, archives or deletes mail.</p>\n<ol><li>Open <strong>Inbox</strong>. All mail shows every message, including those still waiting for a decision. The default work inbox starts with nine examples. Four need review under the default rules.</li><li>Choose <strong>Needs review</strong> and open Alex Rivera’s message. Read the request. The sender asks for help without a deadline. Pick <strong>Requests</strong>, add an optional note and save. The row leaves the review list. Find it under <strong>Labeled</strong>.</li><li>Open <strong>Activity</strong>. Look for the earlier suggestion, your decision and your note. You can still use <strong>Edit label</strong> from the inbox. Corrections record your judgment without retraining the model.</li><li>Return to <strong>Inbox</strong>. Choose <strong>Run simulation</strong> and try <strong>Delivery failure</strong>. After three attempts, open the alert and choose <strong>Restore delivery</strong>. Look for one new message. Try <strong>Duplicate delivery</strong> to see an existing ID skipped.</li></ol>\n<h2 id=\"chapter-2\">Choose a mailbox</h2>\n<p><strong>Guest demo</strong> runs on your device. The Sim account is already open. It imitates an inbox with incoming messages, labels and failures. The public site runs the same local classifier as the workflow. It does not connect to n8n or Google.</p>\n<p><strong>Settings → Inboxes</strong> lets you choose Work &amp; interviews, Orders &amp; payments, Campus life or a file. Check the selection, choose <strong>Switch &amp; reload</strong> and confirm. Cancel keeps your current work. Confirming replaces the messages, notes and history in this tab and keeps the classification rules.</p>\n<p><strong>Settings → Sim account</strong> lets you add a fictional request, test suspicious wording, replay a message or simulate an outage. <strong>Try a message</strong> accepts a subject of 1–180 characters and a message of 1–1,600 characters and lets you change the mode for just that message. Use fictional text. <strong>Replay batch</strong> repeats the original set plus its first message. <strong>Reset inbox</strong> rebuilds the original set with your current rules and clears additions and activity.</p>\n<p><strong>Settings → Gmail</strong> links to a private test on your own computer. Connect a test Gmail account inside your own n8n. Preview reads at most ten messages per run and simulates changes. The separate live workflow can apply labels. You never enter Google credentials in the guest demo.</p>\n<h2 id=\"chapter-3\">Needs review and Activity</h2>\n<p><strong>Needs review</strong> is the work waiting for you. Open this filter in the inbox to see uncertain predictions, safety flags, custom phrase matches and messages held by Assisted or Manual mode. Read the message, confirm or change the label and save. That takes it off the list. This pause protects you when the model is unsure or a message tries to influence it.</p>\n<p><strong>Activity</strong> is the record of what happened. Use it to see why a message waited, when a reviewer corrected a suggestion or whether a retry was skipped. Select a subject to reopen the current message. An older Review entry stays visible after you decide. The Needs review filter tells you what still needs attention.</p>\n<p>For example, Relay suggests Updates for Alex’s email. You choose Requests and add “He’s asking for feedback.” The message leaves Needs review. Activity shows <strong>Updates → Requests</strong> with your note. You can now explain both the mistake and the correction.</p>\n<h2 id=\"chapter-4\">Create your own labels</h2>\n<ol><li>In the guest inbox open <strong>Labels</strong>, or use <strong>Settings → Labels</strong>. While reviewing or editing a message, you can also choose <strong>New label</strong>. Your draft note stays in place.</li><li>Enter a unique name such as <strong>Interviews</strong>. Use up to 32 characters including a letter or number. You can add a meaning up to 120 characters. Avoid hidden characters, angle brackets and existing category or status names.</li><li>For manual selection, leave <strong>Match phrases</strong> empty. To suggest the label, add up to eight comma-separated phrases, each up to 48 characters. Try <strong>interview, phone screen</strong>. The preview counts messages containing these words without changing any decisions.</li><li>Choose <strong>Create label</strong>. If you started from a message, choose <strong>Create &amp; select</strong> and then save your decision. To try the rule, open <strong>Try a message</strong>, enter “Phone screen next week” as the subject and “Which day works for you?” as the text. Choose Automatic and add it.</li><li>Open <strong>Needs review</strong>. A phrase in the subject or text can suggest a custom label even when the model is very confident. The original prediction stays separate. Select one label and save. Activity records what changed.</li></ol>\n<p>These rules match whole words without regard to capitalization. Multiple matches require a choice. Suspicious messages and Manual mode leave the choice to you without a phrase suggestion. A custom label always needs a person’s approval. Only the original Important label raises a priority alert.</p>\n<p>Labels stay in this tab through refreshes, inbox resets and dataset switches. Rules apply to newly processed mail. In Labels, edit a meaning or the phrases with the pencil. To rename or remove a linked label, finish pending decisions and reassign any messages that still use it. The custom labels do not train the model, sync to Gmail or change the five-category benchmark.</p>\n<h2 id=\"chapter-5\">Bring a CSV or JSON file</h2>\n<p>Choose <strong>Settings → Inboxes</strong>. Download an example, edit it and select the file. Relay checks every row before you confirm. A message number in an error identifies the row to fix. Invalid files leave the inbox unchanged.</p>\n<ul><li>Use a UTF-8 CSV or JSON file, up to 1 MiB and 1–200 messages. In CSV, put field names on the first line. Wrap text containing a comma, quote or line break in double quotes. Write a quote inside that text twice.</li><li><strong>subject</strong> is required. Use 1–250 characters of plain text.</li><li><strong>text</strong> is required. Use 1–1,600 characters. The name <strong>body</strong> also works.</li><li><strong>sender</strong> is optional. Use up to 100 characters. The name <strong>from</strong> also works. A blank name displays as Imported sender.</li><li><strong>id</strong> is optional. Give each supplied ID a unique value up to 120 characters. Use text or a safe whole number. Relay assigns internal IDs after checking duplicates.</li><li>Leave out extra columns, duplicate headings, hidden control characters, attachments and account details. Use just one name per field. Header names ignore case. Surrounding spaces are trimmed.</li></ul>\n<p>A two-column CSV starts with <code>subject,text</code>. One valid next line is <code>Budget,Please approve the budget by Friday.</code></p>\n<p>For JSON, use a list of objects or a list under <code>messages</code>. A complete example is <code>[{\"subject\":\"Budget\",\"text\":\"Please approve the budget by Friday.\"}]</code></p>\n<p>After reload, each row appears once under All mail with a label or a review status. Check Activity to see why the first row’s deliberate replay was skipped.</p>\n<h2 id=\"chapter-6\">Rules and valid decisions</h2>\n<p>Use <strong>Settings → Rules</strong> or the mode button. A change applies to new mail. Existing decisions keep their original settings. In the guest demo, reset the inbox to rerun the whole set.</p>\n<ul><li><strong>Automatic</strong> can label a message after the safety checks. Set a whole-number threshold from 85% to 100%. The default is 85%. A score below the threshold goes to review.</li><li><strong>Assisted</strong> shows a suggestion and waits for your approval every time.</li><li><strong>Manual</strong> skips the model. You choose every label. Use a note of up to 140 characters, without private details.</li></ul>\n<p>Choose one final label. The model uses these five built-in categories.</p>\n<ul><li><strong>Important</strong> means the sender asks you to do a specific thing by a stated deadline. “Please approve the budget by Friday” qualifies. The word “urgent” alone is insufficient.</li><li><strong>Requests</strong> means someone asks you to act without a stated deadline.</li><li><strong>Updates</strong> covers news, schedule changes and status messages with no action requested.</li><li><strong>Receipts</strong> records a completed order, payment or refund.</li><li><strong>Promotions</strong> covers optional offers and advertising. A sale ending Friday alone does not require action.</li></ul>\n<p>Open <strong>JSON</strong> to inspect a model suggestion. A valid answer has exactly three fields. <strong>category</strong> matches one of the five names. <strong>confidence</strong> is a number from 0 to 1, shown as a percentage. <strong>reason</strong> is a short, nonempty line of up to 120 characters without angle brackets or control characters. A high score can still be wrong.</p>\n<p>A valid example is <code>{\"category\":\"Requests\",\"confidence\":0.79,\"reason\":\"A reply is requested without a deadline.\"}</code>. At 85%, a person must review this example.</p>\n<h2 id=\"chapter-7\">How n8n connects the steps</h2>\n<p>Read the workflow boxes from left to right. A <strong>trigger</strong> starts a run. Each arrow carries a message or decision to the next box. A question has two exits. Each message follows the exit matching its answer. A box at the end can simply mark where that path stops.</p>\n<p><strong>The shared record</strong> connects three activities that can happen at different times. Intake saves a message ID and checks the rules. The reviewer can decide later. In live mode, a separate clock picks up approved decisions. A slow review never holds up the next arrival.</p>\n<p><strong>The four files are separate routes.</strong> Use 01 for made-up messages or 04 for a private rehearsal. Use 02 with 03 for live testing. Running one does not launch the other three. The guest site lets you see these decisions without installing anything.</p>\n<p>Follow one message through the live route below. Every approval goes to the same delivery queue. A failed automatic run also starts the alert workflow.</p><figure class=\"flow\">\n <figcaption>How one Gmail message travels through Relay</figcaption>\n <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-mail-fast\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M3 7h3\" />\n  <path d=\"M3 11h2\" />\n  <path d=\"M9.02 8.801l-.6 6a2 2 0 0 0 1.99 2.199h7.98a2 2 0 0 0 1.99 -1.801l.6 -6a2 2 0 0 0 -1.99 -2.199h-7.98a2 2 0 0 0 -1.99 1.801\" />\n  <path d=\"M9.8 7.5l2.982 3.28a3 3 0 0 0 4.238 .202l3.28 -2.982\" />\n</svg><strong>Incoming message</strong><small>Check its ID. Skip a repeat.</small></div>\n <svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-chevron-down\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M6 9l6 6l6 -6\" />\n</svg>\n <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-cpu\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12\" />\n  <path d=\"M9 9h6v6h-6l0 -6\" />\n  <path d=\"M3 10h2\" />\n  <path d=\"M3 14h2\" />\n  <path d=\"M10 3v2\" />\n  <path d=\"M14 3v2\" />\n  <path d=\"M21 10h-2\" />\n  <path d=\"M21 14h-2\" />\n  <path d=\"M14 21v-2\" />\n  <path d=\"M10 21v-2\" />\n</svg><strong>Decision checks</strong><small>Read the rules, score and safety flags.</small></div>\n <svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-chevron-down\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M6 9l6 6l6 -6\" />\n</svg>\n <div class=\"fork\">\n  <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-circle-check\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" />\n  <path d=\"M9 12l2 2l4 -4\" />\n</svg><strong>Clear decision</strong><small>Accept the suggestion.</small></div>\n  <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-pencil\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\" />\n  <path d=\"M13.5 6.5l4 4\" />\n</svg><strong>Needs review</strong><small>You choose the label.</small></div>\n </div>\n <svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-chevron-down\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M6 9l6 6l6 -6\" />\n</svg>\n <div><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-tag\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />\n  <path d=\"M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3\" />\n</svg><strong>Approved queue</strong><small>Apply the label and check Gmail’s reply.</small></div>\n <div class=\"sidepath\"><svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"1.75\" aria-hidden=\"true\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-bell\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6\" />\n  <path d=\"M9 17v1a3 3 0 0 0 6 0v-1\" />\n</svg><strong>Alerts</strong><small>Important decisions and failed runs appear here.</small></div>\n</figure>\n<h2 id=\"chapter-8\">01 · Sample workflow</h2>\n<p>You need a local Relay demo running on port 4391 and the 01-demo file open in n8n. No email account is required.</p>\n<ol><li><strong>Start demo → 9 samples + 1 replay.</strong> Press Execute Workflow. Relay returns nine fictional IDs and repeats the first one.</li><li><strong>Claim once → First delivery?</strong> Relay saves the ID before scoring. A known ID follows Skip duplicate and records a skip. A new ID continues with the selected rules.</li><li><strong>Score locally.</strong> The local model reads the subject and excerpt and returns the three fields above. Manual mode passes only the ID. When an optional external model is enabled privately, Relay requests its prediction during intake and skips a second score.</li><li><strong>Validate and record → Needs review?</strong> Relay checks the answer, the threshold and safety signals. Uncertain decisions finish at Review queue. A passing choice finishes at Demo label recorded. These last boxes mark outcomes already saved in Relay.</li><li><strong>Check the local inbox.</strong> A fresh run with the defaults yields five labeled messages, four needing review and one skipped delivery. A second run skips all ten deliveries. Existing corrections survive.</li></ol>\n<h2 id=\"chapter-9\">02 · Live Gmail workflow</h2>\n<p>Use a dedicated test account, five custom Gmail labels, a private connection to Relay on port 4392 and workflow 03 linked for errors. Use the same Gmail account in every Gmail box. Start in Assisted mode.</p>\n<ol><li><strong>New inbox mail → Limit untrusted data.</strong> Every minute the trigger looks for new inbox messages, read or unread. It passes the message ID, up to 250 characters of subject and up to 1,600 characters of the available preview text. An excerpt can omit the real deadline.</li><li><strong>Claim once → First delivery?</strong> A saved ID stops at Skip duplicate. A new message takes the same scoring and checking path as 01. Relay retains the decision and ID. Open the original in the correct Gmail account to read the full message.</li><li><strong>Needs review?</strong> A hold waits for your choice. A passing decision ends at Label queued. A human decision joins this same queue. In this mode, Queue label means delivery is still pending.</li><li><strong>Every minute → Lease one label.</strong> A separate clock reserves one waiting decision for up to five minutes. If none is ready, there is nothing to apply. This clock can run while more mail arrives.</li><li><strong>Add approved label → Replace prior Relay label?</strong> Gmail receives only the mapped custom label. For a correction, the new label goes on first. Remove prior Relay label removes only the previous mapped label. Other labels stay in place.</li><li><strong>Verify and close.</strong> Relay checks the returned message ID, labels and current reservation. A verified change appears as Labeled. Missing confirmation leads to retries and then a pause. Check Gmail before retrying a blocked change.</li></ol>\n<h2 id=\"chapter-10\">03 · Failed run alert</h2>\n<p>You need the Relay service on port 4392, its private connection and the failure workflow selected in the live workflow’s settings.</p>\n<ol><li><strong>Failed execution.</strong> An automatic run stops with an error. n8n starts this separate path. Pressing Execute Workflow manually does not test the automatic failure trigger.</li><li><strong>Alert local operator.</strong> The workflow sends a run identifier to the local service. The notice contains no message body. Look in Alerts and the local service console.</li><li><strong>Investigate.</strong> Find the run in n8n, check the failing step and reconnect the affected service before retrying. If Relay itself is down the notice may never arrive. Use a separate uptime monitor for real use.</li></ol>\n<h2 id=\"chapter-11\">04 · Private Gmail preview</h2>\n<p>You need your own n8n, a Gmail test credential, a private Relay connection and the preview service on port 4393. Choose Settings → Gmail for the setup link. This workflow contains one Gmail read operation and no Gmail changes.</p>\n<ol><li><strong>Start preview → Read ten inbox messages.</strong> Run manually. You receive up to ten inbox items, including read and unread mail. An empty inbox produces no rows.</li><li><strong>Keep short excerpts → Reserve preview ID.</strong> Relay keeps the ID, subject and short excerpt in memory. The displayed sender is Gmail preview.</li><li><strong>New preview message?</strong> A known ID ends at Skip repeated ID. A new arrival continues to Score or bypass. Use Automatic, Assisted or Manual. The preview runs locally and has no OpenRouter connection.</li><li><strong>Record simulated label.</strong> Review the choice, save a correction and inspect Activity. A label appears only in the preview. Run again to see skips. Stopping the service clears its records. Close the n8n editor after testing because it can display the original inputs.</li></ol>\n<h2 id=\"chapter-12\">What alerts and tags mean</h2>\n<p><strong>Alerts</strong> are notices inside Relay. Expand a row for the cause and next action. The count includes past notices in the displayed history. Editing a label keeps the earlier notice as part of the record. <strong>Activity</strong> includes ordinary decisions, corrections and skips too.</p>\n<ul><li><strong>Important</strong> means an Important decision was recorded. Check the task and deadline. In live mode, confirm delivery in Activity.</li><li><strong>Review</strong> means the decision needs you. Look for a low score, incomplete text, an unclear request or a possible deadline. Assisted and Manual also hold messages.</li><li><strong>Safety flag</strong> means the message may be trying to control the classifier. Ignore those instructions and judge the actual request. The model has no account tools. Pattern checks can miss disguised instructions.</li><li><strong>Scoring</strong> means an ID is reserved. <strong>Scoring stopped</strong> means no result came back in five minutes. Review manually.</li><li><strong>Model unavailable</strong> means the optional provider failed or its answer failed validation. Review manually and test the connection.</li><li><strong>Ready</strong> or <strong>Queued</strong> means approved and waiting. <strong>Leased</strong> means a delivery attempt is in progress. <strong>Waiting for Gmail</strong> means Relay could not confirm the change and will retry.</li><li><strong>Blocked</strong> or <strong>Delivery paused</strong> means three delivery windows passed without confirmation. Inspect Gmail and the label mapping, then choose Retry label in Activity.</li><li><strong>Run failed</strong> points to the failed automation. <strong>Simulated outage</strong> is the practice case. Restore delivery to finish it without contacting Gmail.</li></ul>\n<h2 id=\"chapter-13\">Reliability and privacy</h2>\n<p>A repeated message ID is skipped while its record exists. Retrying a label can repeat a request when confirmation is lost. Relay checks the final label state before marking success. The workflow allows three attempts on configured service calls. If the process stops before saving an ID, check the source inbox for missed mail.</p>\n<p>Guest messages and notes stay in browser tab storage. Reloading keeps them. Switching inboxes clears the previous set. Use made-up or anonymized data because a browser can restore closed tabs. The hosted counter receives only a first-visit flag. It stores daily totals of tab opens and estimated browsers, with no message text, names or account IDs in the counter. A refresh or inbox switch in the same tab on the same UTC day does not add another open. Blocked storage, shared devices, bots and cleared browser data affect the estimates.</p>\n<p>In the live service the local decision database persists. Protect the computer and never publish that database. The local console shows up to 300 recent activity records, including alerts. The live and sample services can use OpenRouter only after private configuration and consent. If enabled, subjects and excerpts can go to the selected provider and incur charges. Keep the local model for sensitive tests.</p>\n<p>The guest site demonstrates the decision process. It cannot prove that Gmail credentials, automatic error routing or real label changes work in a particular installation. Complete the private acceptance checklist before relying on them.</p></section></div>";
 const hosted=!!document.querySelector('meta[name="relay-hosted"]');
 const project='https://github.com/dlepighe1/inbox-triage-automation';
 const guideURL=()=>hosted?'/guide':location.protocol==='file:'?'Guide.html':project+'/blob/main/docs/guide.md';
@@ -835,10 +939,11 @@ function simBar(){
  const box=collections[dataset];
  return `<div class="simBar"><button id="mailbox" title="Switch inbox or import a file">${icon('inbox')}${box?.title||'Imported mail'}${icon('chevron-down')}</button>
  <span>${box?.address||'Private to this tab'}</span>
+ <button id="labels" title="Create and manage your own labels">${icon('tag')}Labels</button>
  <button id="sim" title="Simulate incoming mail or a failed run">${icon('player-play')}Run simulation</button></div>`;
 }
 function settingsTabs(tab){
- const choices=[['mailbox','Inboxes'],['sim','Sim account'],['rules','Rules'],['gmail','Gmail']];
+ const choices=[['mailbox','Inboxes'],['labels','Labels'],['sim','Sim account'],['rules','Rules'],['gmail','Gmail']];
  return `<div class="settingNav">${choices.filter(([k])=>offline||['rules','gmail'].includes(k)).map(([k,label])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${label}</button>`).join('')}</div>`;
 }
 const scenarios={
@@ -849,6 +954,7 @@ const scenarios={
 };
 function settingsView(tab){
  if(tab==='rules'){configure();return;}
+ if(tab==='labels'&&offline){labelManager();return;}
  let body='';
  if(tab==='mailbox'&&offline){
    body=`<form id="switchInbox"><p>Choose a sample inbox or import a file. Switching starts a fresh inbox with your current rules.</p>
@@ -908,7 +1014,7 @@ function bindImporter(){
    const next=rows?'upload':form.elements.box.value;
    if(!next||!confirm('Load '+(rows?rows.length+' imported messages':collections[next].title)+' and reload? This clears the current inbox, notes, unsaved changes and activity from this tab.'))return;
    try{
-     sessionStorage.setItem(key,JSON.stringify({dataset:next,originals:rows,mode:'offline',settings:state.settings}));
+     sessionStorage.setItem(key,JSON.stringify({dataset:next,originals:rows,mode:'offline',settings:state.settings,labels:customLabels()}));
      location.reload();
    }catch{$('#feedback').textContent='This browser could not save the inbox. Enable tab storage or try a smaller file.';}
  };
@@ -945,7 +1051,7 @@ function log(){
  const events=state.events.filter(e=>!alerts||e.kind==='Alert');
  const waiting=state.jobs.filter(j=>['blocked','leased','ready'].includes(j.status));
  const when=t=>`<time title="${new Date(t.stamp).toLocaleString()}">${new Date(t.stamp).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</time>`;
- return `${alerts?`<div class="glass explainer">${icon('bell')}<p><strong>What’s an alert?</strong> It’s a notice inside Relay when a message is marked Important or a run needs attention. The number counts notices in the log, including resolved ones. Messages awaiting your decision are in <button data-review="1">Needs review</button>.</p></div>`:''}
+ return `${alerts?`<div class="glass explainer">${icon('bell')}<p><strong>What’s an alert?</strong> It’s a notice inside Relay when a message is marked Important or a run needs attention. The number counts notices in the log, including resolved ones. Messages awaiting your decision are in <button data-review="1">Needs review</button>.</p></div>`:`<div class="glass explainer">${icon('history')}<p><strong>How did a message get its label?</strong> Activity shows what Relay did and what you changed, newest first. A “Skipped” entry means a repeat delivery was caught. To make a decision, open <button data-review="1">Needs review</button>.</p></div>`}
  <section class="glass log">${!alerts?waiting.map(j=>`<div class="entry"><b class="badge hold">${h(j.status)}</b><div>${h(j.id+' · '+j.final)}</div>${j.status==='blocked'?`<button data-resume="${h(j.id)}">Retry label</button>`:''}</div>`).join(''):''}
  ${events.map(t=>{
    const j=state.jobs.find(x=>x.id===t.id);
@@ -957,7 +1063,7 @@ function log(){
      <div><p>${h(outage&&!pending?'Delivery was restored and the original message was processed once.':help)}</p>
      ${j?`<p>Current decision · ${h(j.final||j.flag||j.status)}</p><button data-open="${h(j.id)}">Open message ${icon('chevron-right')}</button>`:pending?`<button id="recover">${icon('refresh')}Restore delivery</button>`:''}</div></details>`;
    }
-   return `<div class="entry"><b class="badge ${t.kind==='Review'||t.kind==='Attempt'?'hold':''}">${h(t.kind)}</b><div>${h(j?title(j):t.id)}<p>${h(t.detail)}</p></div>${when(t)}</div>`;
+   return `<div class="entry"><b class="badge ${t.kind==='Review'||t.kind==='Attempt'?'hold':t.id==='Custom labels'?'userLabel':''}">${h(t.kind)}</b><div>${j?`<button class="eventMail" data-open="${h(j.id)}">${h(title(j))}</button>`:h(t.id)}<p>${h(t.detail)}</p></div>${when(t)}</div>`;
  }).join('')||'<p class="empty">No '+(alerts?'alerts':'events')+' yet.</p>'}</section>`;
 }
 async function guestClick(b){
@@ -965,9 +1071,104 @@ async function guestClick(b){
  if(d.tab){settingsView(d.tab);fadeIn(dlg.querySelector('.settingNav + *'));return true;}
  if(d.open||d.review){resetView();page='inbox';selected=d.open||'';filter=d.review?'review':'all';render();window.scrollTo(0,0);fadeIn($('.desk'));return true;}
  if(!offline)return false;
- if(b.id==='mailbox'||b.id==='sim'){settingsView(b.id);return true;}
+ if(b.id==='mailbox'||b.id==='sim'||b.id==='labels'){settingsView(b.id);return true;}
+ if(b.id==='newLabel'){saveDraft();labelManager($('#decision').dataset.id);return true;}
+ if(d.modify!==undefined){labelManager('',Number(d.modify));return true;}
+ if(d.drop!==undefined){removeLabel(Number(d.drop));return true;}
  if(d.scenario||b.id==='recover'){await simulate(d.scenario||'restore');return true;}
  return false;
+}
+
+// The Gmail and n8n consoles expose only their original five mapped labels.
+function customLabels(){
+ return offline&&Array.isArray(state.labels)?state.labels:[];
+}
+function isCustom(value){return customLabels().some(l=>l.name===value);}
+function labelMeaning(value){
+ if(categories.includes(value))return definitions[value];
+ const custom=customLabels().find(l=>l.name===value);
+ return custom?custom.description||'Your custom label for this demo.':'Choose a label.';
+}
+function labelOptions(pick){
+ const option=name=>`<option value="${h(name)}" ${name===pick?'selected':''}>${h(name)}</option>`;
+ const prompt=pick?'':'<option value="">Choose a label</option>';
+ const builtIn=categories.map(option).join('');
+ return prompt+(customLabels().length?`<optgroup label="Your labels">${customLabels().map(l=>option(l.name)).join('')}</optgroup><optgroup label="Built-in categories">${builtIn}</optgroup>`:builtIn);
+}
+function labelUse(name){
+ return state.jobs.filter(j=>j.final===name||(review(j)&&j.suggestions?.includes(name))).length;
+}
+function labelManager(forMessage='',index=-1){
+ const list=customLabels(),item=list[index],inUse=item&&labelUse(item.name);
+ const controls=list.map((l,i)=>{
+   const count=labelUse(l.name);
+   return `<div class="labelRow"><div><span class="badge userLabel">${h(l.name)}</span>
+   <small>${count?count+' linked · ':''}${l.phrases.length?h(l.phrases.join(', ')):'Manual selection'}</small></div>
+   <button data-modify="${i}" aria-label="Edit ${h(l.name)}">${icon('pencil')}</button>
+   <button data-drop="${i}" aria-label="Remove ${h(l.name)}">${icon('x')}</button></div>`;
+ }).join('');
+ modal(forMessage?'New label':'Settings',`${forMessage?'':settingsTabs('labels')}
+ <form id="labelForm" data-index="${index}" data-message="${h(forMessage)}">
+ ${forMessage?'':`<div class="line"><strong>${item?'Edit label':'Custom labels'}</strong><span class="badge">Guest demo</span></div>`}
+ <p>${forMessage?'Create a label, then save your decision on the message.':'Add a choice to the five built-in categories. Your labels stay in this tab when you switch inboxes.'}</p>
+ <label for="customName">Label name</label>
+ <input id="customName" required maxlength="32" autocomplete="off" placeholder="Interviews" value="${h(item?.name)}" ${inUse?'readonly':''}>
+ ${inUse?'<small>Linked labels keep their name so past decisions stay clear.</small>':''}
+ <label for="customNote">Meaning <small>Optional</small></label>
+ <input id="customNote" maxlength="120" autocomplete="off" placeholder="Interview invitations and scheduling" value="${h(item?.description)}">
+ <label for="customTerms">Match phrases <small>Optional</small></label>
+ <input id="customTerms" maxlength="398" autocomplete="off" placeholder="interview, phone screen" value="${h(item?.phrases.join(', '))}">
+ <small id="labelHint">Separate up to eight phrases with commas. A match in new mail asks you to review the label. Leave blank to choose it yourself.</small>
+ <p id="matchPreview" aria-live="polite"></p>
+ <button type="submit" class="primary">${icon(item?'check':'plus')}${item?'Save changes':forMessage?'Create & select':'Create label'}</button>
+ </form>
+ ${forMessage?'':`${controls?`<div class="myLabels"><strong>Your labels</strong>${controls}</div>`:''}
+ <small class="labelFoot">The model, Gmail workflow and benchmark use the original five categories. Only Important raises a priority alert.</small>`}`);
+ $('#customTerms').oninput=()=>{
+   const preview=$('#matchPreview');
+   preview.textContent='';
+   try{
+     const trial=createLabel({name:'Example',phrases:$('#customTerms').value},[],[]);
+     if(!trial.phrases.length)return;
+     const count=state.jobs.filter(m=>labelMatches(m,[trial]).length).length;
+     preview.textContent=`${count} of ${state.jobs.length} messages matched. Existing decisions stay unchanged.`;
+   }catch(err){preview.textContent=err.message;}
+ };
+ if(item)$('#customTerms').oninput();
+ if(forMessage||item)$('#customName').focus();
+}
+function saveLabelForm(form){
+ const list=customLabels(),index=Number(form.dataset.index),old=list[index],id=form.dataset.message;
+ const input={name:$('#customName').value,description:$('#customNote').value,phrases:$('#customTerms').value};
+ const next=createLabel(input,list.filter((_,i)=>i!==index),categories);
+ if(old&&old.name!==next.name&&labelUse(old.name))throw Error('This name is linked to a message. Choose a different label on that message first.');
+ if(old){
+   list[index]=next;
+   for(const draft of drafts.values())if(draft.label===old.name)draft.label=next.name;
+ }else list.push(next);
+ state.labels=list;
+ eventLog(old?'Updated':'Created','Custom labels',old&&old.name!==next.name?old.name+' → '+next.name:next.name);
+ save();
+ if(id&&drafts.has(id))drafts.get(id).label=next.name;
+ dlg.close();
+ render();
+ if(id){
+   $('#category')?.focus();
+   toast('Label selected. Save the decision to apply it.');
+ }else {
+   toast(next.name+(old?' updated.':' created.')+(next.phrases.length?' Try a new message to test your phrases.':' Choose it when reviewing or editing mail.'));
+ }
+}
+function removeLabel(index){
+ const list=customLabels(),label=list[index];
+ if(!label)return;
+ if(labelUse(label.name))throw Error('This label is linked to mail. Finish matching reviews and change messages using it to another label before removing it.');
+ if(!confirm('Remove “'+label.name+'” and its phrases from this demo?'))return;
+ list.splice(index,1);
+ for(const draft of drafts.values())if(draft.label===label.name)draft.label='';
+ eventLog('Removed','Custom labels',label.name);
+ save();render();labelManager();
+ $('#feedback').textContent=label.name+' removed.';
 }
 
 init();

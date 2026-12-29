@@ -279,6 +279,10 @@ Corners tighten as elements get smaller, from panels to message rows, controls a
 
 The initials anchor the left edge. Sender and subject truncate independently, leaving the badge and confidence visible. Hover lightens the row. Selection adds a blue-green gradient, a fine mint outline and a slight enlargement of the avatar. The first match supplies the initial desktop preview.
 
+### Labels and review
+
+Guests can create a label in Settings or directly in the decision form. A muted violet pill distinguishes a custom label. Keep the original prediction visible beside a separate phrase match, and require a human decision. Needs review shows unresolved messages. Activity preserves previous review entries and links each subject to the current decision.
+
 ### Reader and decision
 
 The reader shows sender, status, subject and message before **Model suggestion**. The suggestion includes the category, percentage, bar, reason and an expandable JSON view. **Human decision** replaces the suggestion when no prediction exists. A safety flag leaves the initial category choice empty.
@@ -291,7 +295,7 @@ Primary buttons brighten and rise slightly on hover. Mode and edit controls use 
 
 ### Setup and feedback
 
-Inboxes, Sim account, Rules and Gmail share a settings dialog. Confirming an inbox switch replaces the tab’s data. Cancel preserves the previous state. Expand an alert to read its cause and next step. The Rules tab groups Automatic, Assisted and Manual as radio choices. The selected row gains a teal outline. Automatic mode shows the threshold. Manual mode hides classifier controls. A bottom notice reports saved decisions, while inline feedback stays inside an open dialog.
+Inboxes, Labels, Sim account, Rules and Gmail share a settings dialog. Confirming an inbox switch replaces the tab’s data. Cancel preserves the previous state. Expand an alert to read its cause and next step. The Rules tab groups Automatic, Assisted and Manual as radio choices. The selected row gains a teal outline. Automatic mode shows the threshold. Manual mode hides classifier controls. A bottom notice reports saved decisions, while inline feedback stays inside an open dialog.
 
 The workspace fades out over 140ms and in over 240ms while the header stays in place. The reader appears over 420ms, dialogs over 320ms and the confidence bar fills over 600ms. Reduced motion removes animations and transitions.
 

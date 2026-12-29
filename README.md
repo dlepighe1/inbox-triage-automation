@@ -41,11 +41,15 @@ The default local model returns three validated fields. This example comes from 
 
 | To try | Go to | Expected result |
 | --- | --- | --- |
+| Create a personal label | Settings → Labels → Create label | Choose it manually or add phrases that send matching new mail to review |
+| Follow a correction | Inbox → Needs review → Save label → Activity | The queue shrinks and the log shows the change, note and time |
 | Switch between work, shopping and campus | Settings → Inboxes | Confirm to reload with nine examples and your current rules |
 | Use your own fictional examples | Settings → Inboxes → CSV or JSON example | Validate and load 1–200 rows with subject and text, up to 1 MiB |
 | Test recovery | Run simulation → Delivery failure → Alerts | Open the notice, restore delivery and check Activity |
 | Check suspicious content | Run simulation → Suspicious message | A safety flag holds the message until a person decides |
 | Rehearse with your own Gmail | Settings → Gmail → [private setup](docs/gmail-setup.md#private-preview) | A separate local n8n workflow reads up to ten messages and simulates all decisions in memory |
+
+**Guest labels** stay in this tab across dataset switches. Try a label named Interviews with the phrase “phone screen.” New messages containing those words require a decision. Custom labels never change model output, n8n, Gmail or benchmark categories. [How to test a rule](docs/guide.md#create-your-own-labels)
 
 Imports and decisions stay in tab storage. Use only made-up or anonymized text. The public demo uses local classification and never asks for Gmail credentials. The [hosted counter](hosting/worker.mjs) records aggregate UTC daily opens and estimated browser counts. There is no public report endpoint. Refreshes and confirmed inbox changes in a tab on the same day do not increment the count. See the [guide](docs/guide.md) for the limits of these estimates.
 
