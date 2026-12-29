@@ -187,3 +187,16 @@ html:has(.reader){scroll-behavior:smooth}
  #labels,.simBar #sim{flex:1}
  .settingNav button{font-size:13px}
 }
+
+.meaningSettings{border-radius:13px;margin:15px 0;padding:14px;background:#559ab317;border:1px solid var(--line)}
+#labelForm .meaningSettings .consent{margin:0 0 6px;align-items:center;font-size:15px}
+#customAI{height:18px;width:18px;flex-shrink:0;margin:0}
+#labelExample{display:inline;min-height:0;color:var(--a);padding:0;font-size:14px}
+.meaningSettings svg,.meaningWhy summary,.meaningSettings summary{color:var(--a)}
+.meaningWhy{margin:0 0 17px}
+.meaningSettings details{margin-top:10px}
+.meaningSettings [type=checkbox]:checked{accent-color:var(--a)}
+#labelForm .meaningSettings label{margin:8px 0 4px}
+#labelForm .meaningSettings input:not([type=checkbox]),#trialBody{padding:8px 12px;font-size:14px}
+#trialResult{color:var(--a);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.result strong{overflow-wrap:anywhere;min-width:0}.result>span{flex-shrink:0}

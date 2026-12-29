@@ -42,6 +42,7 @@ const standalone=`<div id="app"><header><div class="brand"><i>${icons['mail-fast
 write('Guide.html',shell.split('<div id="app">')[0].replace('Relay • Inbox triage','How Relay works')+standalone+licenses);
 const page=shell
  .replace('/*ICONS*/',()=>JSON.stringify(icons))
- .replace('/*POLICY*/',()=>['src/policy.mjs','src/inboxes.mjs','src/labels.mjs'].map(p=>txt(p).replaceAll('export ','')).join('\n'))
+ .replace('/*POLICY*/',()=>['src/policy.mjs','src/inboxes.mjs','src/labels.mjs','src/embeddings.mjs','src/semantic.mjs'].map(p=>txt(p).replace(/^import .*;$/gm,'').replaceAll('export ','')).join('\n'))
+ .replace('/*MODEL*/',()=>read('models/potion-8m.bin').toString('base64'))
  .replace('/*APP*/',()=>txt('src/ui.js').replace('/*GUEST*/',()=>'\nconst guideHTML='+JSON.stringify(guide)+';\n'+txt('src/guest.js')+'\n'+txt('src/label-ui.js')));
-write('Relay.html',page+licenses);
+write('Relay.html',page+licenses+'\n<!--\nMinishLab potion-base-8M · quantized for Relay\nhttps://huggingface.co/minishlab/potion-base-8M\n'+txt('models/LICENSE').trim()+'\n-->\n');

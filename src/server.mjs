@@ -81,7 +81,9 @@ if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1]))
   const dir=live?join(homedir(),'.relay-triage'):resolve('.local');
   mkdirSync(dir,{recursive:true});
   if (live && !/^[a-z0-9_-]{1,40}$/.test(env.RELAY_MAILBOX||'')) throw Error('Set a unique RELAY_MAILBOX alias');
-  const db=new Ledger(preview?':memory:':join(dir,(live?env.RELAY_MAILBOX:'demo')+'.sqlite'),live?JSON.parse(env.RELAY_LABELS||'{}'):null,preview);
+  if(live&&env.RELAY_CUSTOM_LABELS_FILE)throw Error('Unset RELAY_CUSTOM_LABELS_FILE before starting live Gmail');
+  const custom=env.RELAY_CUSTOM_LABELS_FILE?JSON.parse(readFileSync(env.RELAY_CUSTOM_LABELS_FILE,'utf8')):[];
+  const db=new Ledger(preview?':memory:':join(dir,(live?env.RELAY_MAILBOX:'demo')+'.sqlite'),live?JSON.parse(env.RELAY_LABELS||'{}'):null,preview,custom);
   if (live && !db.labels) throw Error('Missing labels');
   const port=preview?4393:live?4392:4391;
   createService(db,env.RELAY_TOKEN,preview?null:providerFromEnv(env)).listen(port,'127.0.0.1',()=>console.log('Relay · '+(preview?'Gmail preview · No mailbox changes':live?'Gmail':'synthetic only')+' · http://127.0.0.1:'+port));

@@ -14,7 +14,7 @@ Give one category to each incoming message for one mailbox. A reviewer decides a
 | Receipts | Evidence of a completed payment, order or refund | Your subscription payment was received. |
 | Promotions | Optional commercial offer | Take 20% off your next purchase. |
 
-Review is a state. A reviewer assigns one of the same five categories. For a mixed message, prioritize a genuine request over background details. A coupon expiry alone does not make an email Important. A meeting date alone is not a deadline for the recipient.
+Review is a state. A reviewer assigns one of the five categories by default. The guest demo and local test mailboxes can opt in to [meaning-based custom labels](meaning.md). The live Gmail label map and the evaluation below retain the five original categories. For a mixed message, prioritize a genuine request over background details. A coupon expiry alone does not make an email Important. A meeting date alone is not a deadline for the recipient.
 
 ## Workflow layout
 

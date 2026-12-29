@@ -92,6 +92,7 @@ export function parseInbox(name,raw){
 }
 export function describeAlert(t){
  const d=t.detail;
+ if(d.startsWith('Meaning model unavailable'))return ['Local AI unavailable','Relay could not compare label meanings. Choose the label manually and reload the demo before trying again.','danger'];
  if(d==='Important message')return ['Important','A message was labeled Important. Check the requested action and deadline. If the label is wrong, edit it in the inbox.','important'];
  if(d.startsWith('Simulation failed'))return ['Simulated outage','Three simulated attempts failed before the message reached the inbox. Restore delivery to try the same message once. No real email is affected.','danger'];
  if(d.startsWith('OpenRouter'))return ['Model unavailable','An external prediction failed or could not be verified. Choose a category manually. Check the model connection before the next run.','danger'];

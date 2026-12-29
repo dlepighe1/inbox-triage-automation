@@ -10,6 +10,8 @@ Use a supported, patched n8n release for any real data. Local compatibility chec
 
 ## Private preview
 
+To rehearse custom AI labels, see [the optional label file setup](meaning.md#use-the-same-definitions-in-a-local-n8n-test). It applies to the sample and preview services only. Leave the file variable unset during live testing.
+
 This is the **Settings → Gmail** path. It reads up to ten messages per manual run. The only Gmail node reads messages. Relay simulates every label in memory, with no label setup or cloud model. Use a dedicated test mailbox. The n8n editor can display message contents and Google may request broader permissions than this workflow uses.
 
 1. Download the repository, open a terminal in its folder and install Node 22.13 or later. Run self-hosted n8n on this computer. Keep both tools private. You can use the prebuilt HTML and service directly.

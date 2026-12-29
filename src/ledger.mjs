@@ -1,4 +1,8 @@
 import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {createEncoder} from './embeddings.mjs';
+import {createRanker,semanticDecision} from './semantic.mjs';
+import {createLabel} from './labels.mjs';
 import {randomUUID} from 'node:crypto';
 import {samples,inspect,route,categories,defaultSettings} from './policy.mjs';
 
@@ -8,8 +12,16 @@ export function labelMap(input) {
   return input;
 }
 export class Ledger {
-  constructor(path, labels=null, preview=false) {
+  constructor(path, labels=null, preview=false, custom=[]) {
     if(preview && (labels||path!==':memory:'))throw Error('Preview requires a memory-only mailbox');
+    if(!Array.isArray(custom)||labels&&custom.length)throw Error('Custom labels require a sample or preview mailbox');
+    this.custom=[];
+    for(const l of custom){
+      if(!l||typeof l.name!=='string'||(l.semantic!==undefined&&typeof l.semantic!=='boolean')||
+        !Array.isArray(l.phrases??[])||!(l.phrases??[]).every(p=>typeof p==='string'))throw Error('Invalid label definition');
+      this.custom.push(createLabel({...l,phrases:(l.phrases??[]).join(',')},this.custom,categories));
+    }
+    this.allowed=new Set([...categories,...this.custom.map(l=>l.name)]);
     this.preview=preview?new Map():null;
     this.labels = labels && labelMap(labels);
     this.db = new DatabaseSync(path);
@@ -20,7 +32,7 @@ export class Ledger {
     );
     this.db.exec('CREATE TABLE IF NOT EXISTS preferences (id INTEGER PRIMARY KEY, value TEXT)');
     const cols=this.db.prepare('PRAGMA table_info(jobs)').all().map(c=>c.name);
-    for(const [k,t] of Object.entries({version:'INTEGER DEFAULT 0',previous:'TEXT',config:'TEXT',source:"TEXT DEFAULT 'Local ML'"}))
+    for(const [k,t] of Object.entries({version:'INTEGER DEFAULT 0',previous:'TEXT',config:'TEXT',source:"TEXT DEFAULT 'Local ML'",extra:'TEXT'}))
       if(!cols.includes(k))this.db.exec('ALTER TABLE jobs ADD COLUMN '+k+' '+t);
   }
   settings(){
@@ -77,19 +89,30 @@ export class Ledger {
       if (row.status!=='scoring') return {id,status:row.status};
       const config=JSON.parse(row.config)||defaultSettings;
       if((config.engine==='openrouter')!==remote)throw Error('Wrong model');
-      const d=route(prediction,JSON.parse(row.flags),config);
+      const flags=JSON.parse(row.flags);
+      const base=route(prediction,flags,config);
+      let d=base;
+      if(!remote&&this.custom.length){
+        const mail=this.preview?this.preview.get(id):samples.find(s=>s.id===id);
+        d=semanticDecision(mail,base,this.custom,config,flags,()=>{
+          this.ranker??=createRanker(createEncoder(readFileSync(new URL('../models/potion-8m.bin',import.meta.url))));
+          return this.ranker;
+        });
+        if(d.modelError)this.event('Alert',id,'Meaning model unavailable. Review manually.');
+      }
       if(remote&&!d.prediction){d.flag='Provider failed';this.event('Alert',id,'OpenRouter failed. Review manually.');}
       const final=d.status==='ready'?d.prediction.category:null;
       const state=final && !this.labels?'labeled':d.status;
-      this.db.prepare('UPDATE jobs SET status=?,prediction=?,flag=?,final=? WHERE id=?')
-        .run(state,JSON.stringify(d.prediction),d.flag,final,id);
-      this.event(d.flag?'Review':this.labels?'Queued':'Labeled',id,d.flag||final);
+      const extra=d.meaning||d.suggestions?JSON.stringify({meaning:d.meaning,suggestions:d.suggestions}):null;
+      this.db.prepare('UPDATE jobs SET status=?,prediction=?,flag=?,final=?,extra=?,source=? WHERE id=?')
+        .run(state,JSON.stringify(d.prediction),d.flag,final,extra,d.meaning?'Meaning AI':row.source,id);
+      this.event(d.flag?'Review':this.labels?'Queued':'Labeled',id,d.meaning?[d.flag,d.prediction.category,'Meaning AI'].filter(Boolean).join(' · '):d.flag||final);
       if(final==='Important') this.event('Alert',id,'Important message');
       return {id,status:state,prediction:d.prediction,flag:d.flag};
     });
   }
   review({id,category,note=''}) {
-    if(!categories.includes(category)||typeof note!=='string'||note.length>140) throw Error('Invalid correction');
+    if(!this.allowed.has(category)||typeof note!=='string'||note.length>140) throw Error('Invalid correction');
     return this.tx(()=>{
       const row=this.job(id);
       if(row?.status!=='review') throw Error('Already handled or not reviewable');
@@ -101,7 +124,7 @@ export class Ledger {
     });
   }
   edit({id,version,category,note=''}) {
-    if(!categories.includes(category)||typeof note!=='string'||note.length>140)throw Error('Invalid edit');
+    if(!this.allowed.has(category)||typeof note!=='string'||note.length>140)throw Error('Invalid edit');
     return this.tx(()=>{
       const row=this.job(id);
       if(!row||row.version!==version||row.final===category||
@@ -163,8 +186,8 @@ export class Ledger {
   }
   snapshot() {
     this.sweep();
-    const jobs=this.db.prepare("SELECT id,status,prediction,final,flag,created,version,source,attempts FROM jobs ORDER BY created,rowid").all()
-      .map(j=>({...j,prediction:JSON.parse(j.prediction),...(this.preview?this.preview.get(j.id):!this.labels?samples.find(s=>s.id===j.id):{})}));
-    return {jobs,settings:this.settings(),mode:this.preview?'preview':this.labels?'gmail':'server',events:this.db.prepare('SELECT * FROM events ORDER BY eventId DESC LIMIT 300').all()};
+    const jobs=this.db.prepare("SELECT id,status,prediction,final,flag,created,version,source,attempts,extra FROM jobs ORDER BY created,rowid").all()
+      .map(({extra,...j})=>({...j,...JSON.parse(extra||'{}'),prediction:JSON.parse(j.prediction),...(this.preview?this.preview.get(j.id):!this.labels?samples.find(s=>s.id===j.id):{})}));
+    return {jobs,labels:this.custom,settings:this.settings(),mode:this.preview?'preview':this.labels?'gmail':'server',events:this.db.prepare('SELECT * FROM events ORDER BY eventId DESC LIMIT 300').all()};
   }
 }

@@ -29,15 +29,21 @@ For example, Relay suggests Updates for Alex’s email. You choose Requests and 
 
 ## Create your own labels
 
-1. In the guest inbox open **Labels**, or use **Settings → Labels**. While reviewing or editing a message, you can also choose **New label**. Your draft note stays in place.
-2. Enter a unique name such as **Interviews**. Use up to 32 characters including a letter or number. You can add a meaning up to 120 characters. Avoid hidden characters, angle brackets and existing category or status names.
-3. For manual selection, leave **Match phrases** empty. To suggest the label, add up to eight comma-separated phrases, each up to 48 characters. Try **interview, phone screen**. The preview counts messages containing these words without changing any decisions.
-4. Choose **Create label**. If you started from a message, choose **Create & select** and then save your decision. To try the rule, open **Try a message**, enter “Phone screen next week” as the subject and “Which day works for you?” as the text. Choose Automatic and add it.
-5. Open **Needs review**. A phrase in the subject or text can suggest a custom label even when the model is very confident. The original prediction stays separate. Select one label and save. Activity records what changed.
+1. Open **Labels** in the guest inbox. Choose **Use an example** to fill in a label, its meaning and a practice email. This preview leaves your inbox unchanged.
+2. Try **Job applications** with the meaning **Interviews, recruiting and hiring conversations**. Check **Classify by meaning** and leave Match phrases blank. A new meaning enables the checkbox. For a label you made before this feature was available, use the pencil, turn on the checkbox and save.
+3. Expand **Test a message**. Use “Next steps” as the subject and “Are you available to meet our recruiter to discuss the role?” as the text. See which label would win and whether Relay would apply it. Change the definition to see how it affects the result.
+4. Choose **Create label** and then **Try a message** in the inbox. Submit the same example in Automatic mode. A strong match appears in **Labeled**. Choose **How the AI chose this label** to inspect the definition, the closest alternative and the original model’s suggestion. You can still edit the final label.
+5. To test an entire inbox, create the labels first and then import a file or switch datasets. Existing decisions stay intact until you confirm an inbox reset or switch.
 
-These rules match whole words without regard to capitalization. Multiple matches require a choice. Suspicious messages and Manual mode leave the choice to you without a phrase suggestion. A custom label always needs a person’s approval. Only the original Important label raises a priority alert.
+**How it works.** The English-language model compares ideas in the subject and text with your label names and definitions. Wording can differ. It compares against the five usual categories too. A high confidence score means one choice stood out. The percentage is a ranking score and cannot tell you how often the model is right.
 
-Labels stay in this tab through refreshes, inbox resets and dataset switches. Rules apply to newly processed mail. In Labels, edit a meaning or the phrases with the pencil. To rename or remove a linked label, finish pending decisions and reassign any messages that still use it. The custom labels do not train the model, sync to Gmail or change the five-category benchmark.
+**When a person decides.** Close matches, conflicting rules and low scores wait in Needs review. Important and possible deadlines keep their original checks. Suspicious text bypasses the meaning model. Assisted mode always waits for you. Manual skips both classifiers. A custom label never triggers the Important alert.
+
+**Other choices.** Turn off Classify by meaning for a manual label or add optional comma-separated phrases. A phrase alone can suggest a label for review. If you enable both, a strong meaning match can apply the same label. A phrase pointing to a different label requires a decision.
+
+**Valid entries.** Use a unique label name of up to 32 characters with a letter or number. Describe its meaning in up to 120 characters. A meaning is required for AI. You can add up to eight phrases of up to 48 characters each. Avoid hidden characters and angle brackets.
+
+**Storage and sharing.** Labels stay in this browser tab through reloads and dataset switches. You can edit the meaning or phrases at any time. Finish linked reviews and reassign mail before renaming or removing a label. **Export labels** downloads a file containing the label definitions and phrases. It includes no messages or decisions. The local n8n sample and private Gmail preview can use this file with the local model. Live Gmail and the benchmark keep five categories.
 
 ## Bring a CSV or JSON file
 
@@ -72,7 +78,7 @@ Choose one final label. The model uses these five built-in categories.
 - **Receipts** records a completed order, payment or refund.
 - **Promotions** covers optional offers and advertising. A sale ending Friday alone does not require action.
 
-Open **JSON** to inspect a model suggestion. A valid answer has exactly three fields. **category** matches one of the five names. **confidence** is a number from 0 to 1, shown as a percentage. **reason** is a short, nonempty line of up to 120 characters without angle brackets or control characters. A high score can still be wrong.
+Open **JSON** to inspect a model suggestion. A valid answer has exactly three fields. **category** is a built-in category or an enabled custom label in a meaning-based run. **confidence** is a number from 0 to 1, shown as a percentage. **reason** is a short, nonempty line of up to 120 characters without angle brackets or control characters. A high score can still be wrong.
 
 A valid example is `{"category":"Requests","confidence":0.79,"reason":"A reply is requested without a deadline."}`. At 85%, a person must review this example.
 
@@ -95,7 +101,7 @@ You need a local Relay demo running on port 4391 and the 01-demo file open in n8
 1. **Start demo → 9 samples + 1 replay.** Press Execute Workflow. Relay returns nine fictional IDs and repeats the first one.
 2. **Claim once → First delivery?** Relay saves the ID before scoring. A known ID follows Skip duplicate and records a skip. A new ID continues with the selected rules.
 3. **Score locally.** The local model reads the subject and excerpt and returns the three fields above. Manual mode passes only the ID. When an optional external model is enabled privately, Relay requests its prediction during intake and skips a second score.
-4. **Validate and record → Needs review?** Relay checks the answer, the threshold and safety signals. Uncertain decisions finish at Review queue. A passing choice finishes at Demo label recorded. These last boxes mark outcomes already saved in Relay.
+4. **Validate and record → Needs review?** Relay checks the answer, the threshold and safety signals. Uncertain decisions finish at Review queue. With optional label definitions, Relay also compares meanings here. A passing choice finishes at Demo label recorded. These last boxes mark outcomes already saved in Relay.
 5. **Check the local inbox.** A fresh run with the defaults yields five labeled messages, four needing review and one skipped delivery. A second run skips all ten deliveries. Existing corrections survive.
 
 ## 02 · Live Gmail workflow
@@ -123,7 +129,7 @@ You need your own n8n, a Gmail test credential, a private Relay connection and t
 
 1. **Start preview → Read ten inbox messages.** Run manually. You receive up to ten inbox items, including read and unread mail. An empty inbox produces no rows.
 2. **Keep short excerpts → Reserve preview ID.** Relay keeps the ID, subject and short excerpt in memory. The displayed sender is Gmail preview.
-3. **New preview message?** A known ID ends at Skip repeated ID. A new arrival continues to Score or bypass. Use Automatic, Assisted or Manual. The preview runs locally and has no OpenRouter connection.
+3. **New preview message?** A known ID ends at Skip repeated ID. A new arrival continues to Score or bypass. Use Automatic, Assisted or Manual. The preview runs locally and can use exported label definitions. It has no OpenRouter connection.
 4. **Record simulated label.** Review the choice, save a correction and inspect Activity. A label appears only in the preview. Run again to see skips. Stopping the service clears its records. Close the n8n editor after testing because it can display the original inputs.
 
 ## What alerts and tags mean

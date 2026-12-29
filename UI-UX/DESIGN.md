@@ -281,7 +281,7 @@ The initials anchor the left edge. Sender and subject truncate independently, le
 
 ### Labels and review
 
-Guests can create a label in Settings or directly in the decision form. A muted violet pill distinguishes a custom label. Keep the original prediction visible beside a separate phrase match, and require a human decision. Needs review shows unresolved messages. Activity preserves previous review entries and links each subject to the current decision.
+Guests can create a label in Settings or directly in the decision form. A muted violet pill distinguishes a custom label. In Labels, let people compare a definition with a practice message before saving. Display the proposed action, confidence and classifier. On a saved meaning-based decision, expand the reasoning to see the closest alternative and original prediction. Phrase-only matches still require a human decision. Needs review shows unresolved messages. Activity preserves previous review entries and links each subject to the current decision.
 
 ### Reader and decision
 

@@ -64,6 +64,7 @@ fixture.id='RelayPreviewTest';
 fixture.name='Relay preview test with fictional messages';
 const source=fixture.nodes.find(n=>n.type==='n8n-nodes-base.gmail');
 const batch=[...samples,samples[0]].map((m,i)=>({json:{id:'abcde000'+(i%9),Subject:m.subject,snippet:m.text}}));
+batch.push({json:{id:'abcdfffa',Subject:'Next steps',snippet:'Are you available to meet our recruiter to discuss the role?'}});
 Object.assign(source,{type:'n8n-nodes-base.code',typeVersion:2,parameters:{jsCode:'return '+JSON.stringify(batch)+';'}});
 assert.ok(fixture.nodes.every(n=>!n.type.toLowerCase().includes('gmail')));
 const token=randomUUID();
@@ -75,7 +76,7 @@ for(const n of fixture.nodes.filter(n=>n.type==='n8n-nodes-base.httpRequest')){
 }
 const testPath=join(dir,'preview-simulation.json');
 writeFileSync(testPath,JSON.stringify(fixture));
-const preview=new Ledger(':memory:',null,true);
+const preview=new Ledger(':memory:',null,true,[{name:'Job applications',description:'Interviews, recruiting and hiring conversations',semantic:true}]);
 const previewService=createService(preview,token);
 previewService.listen(4393,'127.0.0.1');
 await once(previewService,'listening');
@@ -83,11 +84,13 @@ try {
   await run('import:workflow','--input='+testPath);
   await run('execute','--id='+fixture.id);
   const {jobs,events}=preview.snapshot();
-  assert.equal(jobs.length,9);
+  assert.equal(jobs.length,10);
   assert.equal(jobs.filter(j=>j.status==='review').length,4);
-  assert.equal(jobs.filter(j=>j.status==='labeled').length,5);
+  assert.equal(jobs.filter(j=>j.status==='labeled').length,6);
+  assert.equal(jobs.find(j=>j.id==='abcdfffa').final,'Job applications');
+  assert.equal(jobs.find(j=>j.id==='abcdfffa').source,'Meaning AI');
   assert.equal(events.filter(e=>e.kind==='Skipped').length,1);
   assert.equal(jobs.find(j=>j.id==='abcde0002').flag,'Possible prompt injection');
   assert.equal(jobs.find(j=>j.id==='abcde0001').text,samples[1].text);
-  console.log('Preview simulation passed with nine fictional messages and one replay. No Google connection.');
+  console.log('Preview simulation passed with ten fictional messages, one semantic assignment and one replay. No Google connection.');
 } finally {previewService.close();preview.db.close();}

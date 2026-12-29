@@ -34,14 +34,28 @@ function actionError(err){
  feedback.textContent=err.message;
  feedback.scrollIntoView({block:'nearest'});
 }
+let cachedRanker;
+function getRanker(){
+ if(!cachedRanker){
+   const data=$('#semanticWeights').textContent.trim();
+   const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+   cachedRanker=createRanker(createEncoder(bytes));
+ }
+ return cachedRanker;
+}
+function guestDecision(mail,labels,settings){
+ const flags=inspect(mail);
+ const base=route(settings.mode==='manual'?null:classify(mail),flags,settings);
+ return semanticDecision(mail,base,labels,settings,flags,getRanker);
+}
 function receive(mail){
  if(state.jobs.some(j=>j.id===mail.id)){eventLog('Skipped',mail.id,'Duplicate delivery');return false;}
  const manual=state.settings.mode==='manual';
- const flags=inspect(mail);
- const d=applyLabelRules(mail,route(manual?null:classify(mail),flags,state.settings),customLabels(),state.settings.mode,flags);
+ const d=guestDecision(mail,customLabels(),state.settings);
  const final=d.status==='ready'?d.prediction.category:null;
- state.jobs.push({...mail,...d,final,version:0,status:final?'labeled':'review',created:Date.now(),source:manual?'Manual':'Local ML'});
- eventLog(final?'Labeled':'Review',mail.id,d.suggestions?d.flag+' · '+d.suggestions.join(', '):d.flag||final);
+ state.jobs.push({...mail,...d,final,version:0,status:final?'labeled':'review',created:Date.now(),source:manual?'Manual':d.meaning?'Meaning AI':'Local ML'});
+ eventLog(final?'Labeled':'Review',mail.id,d.meaning?[d.flag,d.prediction.category,'Meaning AI',pct(d.prediction.confidence)].filter(Boolean).join(' · '):d.suggestions?d.flag+' · '+d.suggestions.join(', '):d.flag||final);
+ if(d.modelError)eventLog('Alert',mail.id,'Meaning model unavailable. Review manually.');
  if(final==='Important')eventLog('Alert',mail.id,'Important message');
  return true;
 }
@@ -122,7 +136,8 @@ function detail(j){
  <div class="prediction"><div class="line"><span>${icon(p?'sparkles':'pencil')}${p?'Model suggestion':'Human decision'} <small>${h(j.source||'Local ML')}</small></span>
  ${p?`<button id="json" aria-expanded="false">${icon('code')}JSON</button>`:''}</div>
  ${p?`<div class="line result"><strong>${h(p.category)}</strong><span>${pct(p.confidence)} confidence</span></div><div class="track"><i style="width:${pct(p.confidence)}"></i></div><p>${h(p.reason)}</p><pre hidden>${h(JSON.stringify(p,null,2))}</pre>`:`<p>${h(j.flag||'No suggestion available. Choose the best label.')}</p>`}</div>
- ${matches.length?`<div class="phraseMatch"><strong>${icon('tag')} Your phrase ${matches.length===1?'matched':'rules matched'}</strong><p>${h(matches.join(' · '))} ${matches.length===1?'is ready for your approval.':'are possible labels. Choose one below.'}</p></div>`:''}
+ ${j.meaning?`<details class="meaningWhy"><summary>${icon('cpu')}How the AI chose this label</summary><p>Compared the message with your definition of <strong>${h(p.category)}</strong> — ${h(j.meaning.description)}</p><p>Similarity to this label was ${j.meaning.score.toFixed(2)}. The next closest was ${h(j.meaning.runnerUp)} at ${j.meaning.next.toFixed(2)}. Confidence reflects the strength of the match compared with alternatives. It is not a measured accuracy rate.</p><p>The original five-category model suggested ${h(j.meaning.original.category)}.</p></details>`:''}
+ ${matches.length?`<div class="phraseMatch"><strong>${icon('tag')} ${j.meaning?'Compare labels':matches.length===1?'Your phrase matched':'Your phrase rules matched'}</strong><p>${h(matches.join(' · '))} ${matches.length===1?'is ready for your approval.':'are possible labels. Choose one below.'}</p></div>`:''}
  ${review(j)||(editing&&editable)?`<form id="decision" data-id="${h(j.id)}"><div class="line"><label for="category">${j.final?'Change label':'Your decision'}</label>${offline?`<button type="button" id="newLabel">${icon('plus')}New label</button>`:''}</div>
  <div class="actions"><select required id="category">${labelOptions(pick)}</select>
  <button class="primary" ${j.final?'disabled':''} type="submit">${icon('check')}${state.mode==='gmail'?'Queue label':j.final?'Save change':'Save label'}</button></div>

@@ -13,7 +13,8 @@ export function createLabel(input,existing,base){
   const phrases=[...new Set((input.phrases||'').split(',').map(fold).filter(Boolean))];
   if(phrases.length>8||phrases.some(p=>p.length>48||unsafeText.test(p)||!/[\p{L}\p{N}]/u.test(p)))
     throw Error('Use up to eight phrases with a letter or number, at most 48 characters each. Leave out angle brackets and hidden characters.');
-  return {name,description,phrases};
+  if(input.semantic&&!description)throw Error('Describe what belongs in this label to enable meaning-based classification.');
+  return {name,description,phrases,...(input.semantic===true?{semantic:true}:{})};
 }
 function containsPhrase(text,phrase){
   // Literal text only. A word such as "rent" must not match "current".
