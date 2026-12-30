@@ -1,5 +1,7 @@
 # Optional OpenRouter setup
 
+This page describes the single-call classifier. See [agent setup](agent.md) for the native n8n tool loop, its separate local token and the data sent in agent mode. Both paths start disabled without configuration. Setup alone requires no paid test.
+
 Local ML is the default. Manual mode bypasses inference. The offline demo has no model API connection. In the n8n workflow, the loopback service runs optional external inference when a new ID is claimed. The Code node scores only local-mode mail. A completed external result bypasses the local model.
 
 ## Enable only for authorized content

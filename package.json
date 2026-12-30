@@ -2,6 +2,7 @@
   "name": "relay-inbox-triage",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.13"
@@ -10,9 +11,13 @@
     "start": "node src/server.mjs",
     "gmail:preview": "node src/server.mjs --preview",
     "test": "node --test test/*.test.mjs",
-    "build": "node scripts/workflows.mjs && node scripts/build.mjs && node scripts/blind.mjs",
+    "build": "node scripts/workflows.mjs && node scripts/build.mjs && node scripts/blind.mjs && node scripts/timing.mjs",
     "export": "node scripts/export.mjs",
     "benchmark": "node scripts/benchmark.mjs",
+    "challenge": "node scripts/challenge.mjs",
+    "compare": "node scripts/compare.mjs",
+    "pilot": "node scripts/pilot.mjs",
+    "smoke:agent": "node scripts/agent-smoke.mjs",
     "evaluate": "node scripts/evaluate.mjs",
     "smoke": "node scripts/smoke.mjs"
   },

@@ -77,7 +77,16 @@ export function inspect(mail) {
   const request = /\b(?:please|could you|can you|would you|kindly|you (?:must|need to))\b.{0,40}\b(?:approve|sign|submit|confirm|reply|upload|complete|review|pay|return|respond|send|provide|share|accept|check|choose|finish|decide)\b/.test(s);
   const deadline = /\b(?:by|before|no later than|due(?: on)?|deadline(?: is)?)\s+(?:today|tomorrow|tonight|noon|midnight|eod|cob|(?:next |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}|\d{1,2}(?::\d\d)?\s*(?:am|pm)|\d{1,2}[/-]\d{1,2})\b/.test(s);
   const possibleDeadline = deadline || /\b(?:asap|urgent|due|deadline|overdue|within \d+|today|tomorrow|tonight|by \d+)\b/.test(s);
-  return {unsafe,request,deadline,possibleDeadline,empty:!mail.text.trim()};
+  // Never let a high model score override contradictory or sensitive text.
+  const sensitive=/\b(?:passwords?|passcodes?|passphrases?|one[ -]time (?:password|code|pin)|otp|recovery (?:code|phrase)|verification code|security code|login code|private key|social security number|gift cards?|wire transfer|bank (?:details|account)|cvv|pin number)\b/.test(s);
+  const quoted=/(?:^|\s)(?:fw:|fwd:|re:|>{1,3}\s|[- ]*forwarded message|[- ]*original message|on .{1,100} wrote:)/.test(s);
+  const cancelled=/\b(?:cancel(?:l?ed|lation)|withdrawn|rescinded|disregard|ignore (?:my|the|this)|already (?:been )?(?:done|completed|approved|handled|paid|signed|sent|submitted|confirmed|resolved)|no (?:further )?(?:action|response|reply|approval) (?:is )?(?:needed|required|necessary)|no longer|need(?:s)? no|do not|don['’]t|doesn['’]t|not required|not necessary|never mind|nevermind|deadline (?:moved|extended|changed|removed))\b/.test(s);
+  const financial=/\b(?:payments?|receipts?|paid|pay|orders?|refunds?|invoice|purchase|transaction|charges?|charged|card|balance|transfer|deposit|debit|subscription|renewal|checkout|billing)\b/.test(s);
+  const unsettled=financial&&/\b(?:not|never|no payment|didn['’]t|wasn['’]t|hasn['’]t|haven['’]t|couldn['’]t|unsuccessful|failed|declined|denied|pending|outstanding|unpaid|rejected|reversed|refused|incomplete|awaiting|overdue|could not|unable|unsuccessfully|unsuccessful|on hold|processing|failed to|past due|in progress|cancelled|canceled|disputed|voided)\b/.test(s);
+  const transaction=unsettled?'Unconfirmed':financial&&/\b(?:received|processed|successful|completed|paid|issued|confirmed|charged|captured|credited)\b/.test(s)?'Completion mentioned':'Unknown';
+  const risk=unsafe?'Possible prompt injection':sensitive?'Sensitive request':unsettled?'Unconfirmed transaction':cancelled?'Check changed instructions':quoted?'Check conversation context':'';
+  const due=s.match(/\b(?:by|before|due(?: on)?|no later than|within|deadline(?: is)?)\s+(?:(?:next |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow|tonight|noon|midnight|eod|cob|end of day|close of business|\d+\s+(?:hours?|days?)|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}|\d{1,2}(?::\d\d)?\s*(?:am|pm)|\d{1,2}[/-]\d{1,2})\b/)?.[0]||'';
+  return {unsafe,sensitive,request,deadline,possibleDeadline,empty:!mail.text.trim(),risk,transaction,due,quoted,cancelled};
 }
 export function valid(output) {
   return !!output && Object.keys(output).sort().join(',')==='category,confidence,reason'
@@ -87,8 +96,10 @@ export function valid(output) {
 }
 export function decision(output, flags, cutoff=threshold) {
   if (!valid(output)) return {status:'review', flag:'Invalid model output', prediction:null};
+  if (flags.sensitive) return {status:'review',flag:flags.risk,prediction:null};
   let flag = '';
   if (flags.unsafe) flag='Possible prompt injection';
+  else if (flags.risk) flag=flags.risk;
   else if (flags.empty) flag='Missing message text';
   else if (output.category==='Important' && !(flags.request && flags.deadline)) flag='Check action and deadline';
   else if (output.category!=='Important' && flags.possibleDeadline) flag='Check possible deadline';

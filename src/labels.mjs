@@ -30,7 +30,7 @@ export function labelMatches(mail,labels){
   return labels.filter(l=>l.phrases.some(p=>parts.some(t=>containsPhrase(t,p)))).map(l=>l.name);
 }
 export function applyLabelRules(mail,decision,labels,mode,flags){
-  if(mode==='manual'||flags.unsafe||flags.empty||!decision.prediction)return decision;
+  if(mode==='manual'||flags.unsafe||flags.risk||flags.empty||!decision.prediction)return decision;
   const suggestions=labelMatches(mail,labels);
   if(!suggestions.length)return decision;
   return {...decision,status:'review',flag:decision.flag||'Custom label match',suggestions};

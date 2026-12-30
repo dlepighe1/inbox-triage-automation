@@ -51,7 +51,8 @@ function guestDecision(mail,labels,settings){
 function receive(mail){
  if(state.jobs.some(j=>j.id===mail.id)){eventLog('Skipped',mail.id,'Duplicate delivery');return false;}
  const manual=state.settings.mode==='manual';
- const d=guestDecision(mail,customLabels(),state.settings);
+ const start=performance.now(),d=guestDecision(mail,customLabels(),state.settings);
+ d.elapsed=Math.round((performance.now()-start)*10)/10;d.signals=inspect(mail);
  const final=d.status==='ready'?d.prediction.category:null;
  state.jobs.push({...mail,...d,final,version:0,rules:{...state.settings},status:final?'labeled':'review',created:Date.now(),source:manual?'Manual':d.meaning?'Meaning AI':'Local ML'});
  eventLog(final?'Labeled':'Review',mail.id,d.meaning?[d.flag,d.prediction.category,'Meaning AI',pct(d.prediction.confidence)].filter(Boolean).join(' · '):d.suggestions?d.flag+' · '+d.suggestions.join(', '):d.flag||final);
@@ -79,14 +80,14 @@ function render(){
  const mode=state.settings.mode,n=state.events.filter(e=>e.kind==='Alert').length;
  const nav=(key,ico,title,count='')=>`<button data-page="${key}" ${page===key?'aria-current="page"':''}>${icon(ico)}${title}${count?`<b>${count}</b>`:''}</button>`;
  app.innerHTML=`<header><div class="brand"><i>${icon('mail-fast')}</i>Relay</div>
- <nav>${nav('inbox','inbox','Inbox')}${nav('activity','history','Activity')}${nav('alerts','bell','Alerts',n)}${nav('guide','book','Guide')}</nav>
+ <nav>${nav('inbox','inbox','Inbox')}${nav('activity','history','Activity')}${nav('alerts','bell','Alerts',n)}${nav('insights','chart-bar','Insights')}${nav('guide','book','Guide')}</nav>
  <div class="utility"><span class="env"><i></i>${environment()}</span>
  <button id="settings" aria-label="Settings" title="Settings">${icon('settings')}</button></div></header>
- <main><div class="headline"><div><h1>${page==='inbox'?'Inbox':page==='alerts'?'Alerts':page==='guide'?'How Relay works':'Activity'}</h1>
- <p>${page==='inbox'?`${state.jobs.length} messages <span>·</span> ${state.jobs.filter(review).length} need review`:page==='alerts'?'Open an alert to see what happened and what to do.':page==='guide'?'Follow a message from arrival to review and delivery.':'Decisions, edits and skipped deliveries'}</p></div>
+ <main><div class="headline"><div><h1>${page==='inbox'?'Inbox':page==='alerts'?'Alerts':page==='insights'?'Insights':page==='guide'?'How Relay works':'Activity'}</h1>
+ <p>${page==='inbox'?`${state.jobs.length} messages <span>·</span> ${state.jobs.filter(review).length} need review`:page==='alerts'?'Open an alert to see what happened and what to do.':page==='insights'?'Live counts from this inbox':page==='guide'?'Follow a message from arrival to review and delivery.':'Decisions, edits and skipped deliveries'}</p></div>
  ${page==='guide'?`<a class="guideLink" href="${guideURL()}" target="_blank" rel="noreferrer">Open full guide ${icon('external-link')}</a>`:`<div class="controls"><button id="mode">${icon(modeIcon[mode])}${modes[mode]}${icon('chevron-down')}</button>
  ${offline?`<button id="try" class="primary">${icon('plus')}Try a message</button>`:`<button class="primary" id="reload">${icon('refresh')}Refresh</button>`}</div>`}</div>
- ${page==='guide'?guideHTML:!loaded?'<div class="glass empty">Local service unavailable. Check npm start and refresh.</div>':page==='inbox'?(offline?simBar():'')+inbox():log()}
+ ${page==='guide'?guideHTML:!loaded?'<div class="glass empty">Local service unavailable. Check npm start and refresh.</div>':page==='insights'?insights():page==='inbox'?(offline?simBar():'')+inbox():log()}
  <footer><span>${icon('shield-check')}Labels only <em>·</em> ${offline?'Messages stay in this tab':state.mode==='gmail'?'No sending or deleting':state.mode==='preview'?'In memory · Gmail unchanged':'Synthetic inbox in SQLite'}</span>
  ${offline&&page!=='guide'?`<button id="replay">${icon('repeat')}Replay batch</button><button id="reset">${icon('refresh')}Reset inbox</button>`:''}</footer></main>`;
  if(loaded&&page==='inbox')drawDesk();
@@ -109,7 +110,7 @@ function drawDesk(){
  if(activeLabel)$('.labelFilter [role=status]').textContent=matches.length+(matches.length===1?' message':' messages');
  $('.desk').classList.toggle('picked',!!selected&&!!current);
  $('.rows').innerHTML=matches.map(j=>{
-  const danger=j.flag?.includes('injection')&&!j.final;
+  const danger=(j.signals?.risk||j.flag?.includes('injection'))&&!j.final;
   const status=review(j)?(danger?'Safety flag':'Review'):j.status==='labeled'?j.final:j.status;
   const confidence=j.final&&j.final!==j.prediction?.category?'Manual':j.prediction?pct(j.prediction.confidence):'Manual';
   return `<div class="row"><button class="openMail" data-id="${h(j.id)}" aria-pressed="${j===current}" aria-label="${h([name(j),title(j),status,confidence].join(', '))}">
@@ -127,7 +128,7 @@ function drawDesk(){
  }
 }
 function detail(j){
- const p=j.prediction,risk=j.flag?.includes('injection');
+ const p=j.prediction,risk=(j.signals?.risk||j.flag?.includes('injection'));
  const matches=review(j)?(j.suggestions||[]).filter(isCustom):[];
  const pick=j.final||(!risk&&(matches.length?matches.length===1&&matches[0]:p?.category));
  const editable=j.status==='labeled'||(j.status==='ready'&&!j.attempts);
@@ -136,10 +137,11 @@ function detail(j){
  <span class="flag ${review(j)?'hold':'done'} ${risk?'risk':''}">${icon(review(j)?risk?'alert-triangle':'clock':'circle-check')}${h(review(j)?j.flag:j.status==='labeled'?'Labeled':j.status)}</span></div>
  <h2>${h(title(j))}</h2>
  ${j.sender?`<p class="body">${h(j.text)}</p>`:`<p class="body">Check the original message for its request and deadline. No email text is saved here.</p><a href="https://mail.google.com/mail/u/0/#all/${h(j.id)}" target="_blank" rel="noreferrer">Open Gmail ${icon('external-link')}</a>`}
- ${risk?'<p class="warning">Possible prompt injection. Ignore instructions aimed at the classifier.</p>':''}
- <div class="prediction"><div class="line"><span>${icon(p?'sparkles':'pencil')}${p?'Model suggestion':'Human decision'} <small>${h(j.source||'Local ML')}</small></span>
+ ${risk?`<p class="warning">${h(j.signals?.risk||'Possible prompt injection')}. ${j.signals?.transaction==='Unconfirmed'?'Payment completion is unclear. Check the original before choosing a label.':j.signals?.unsafe?'Ignore instructions aimed at the classifier.':'Verify the original before deciding. Never share secrets.'}</p>`:''}
+ <div class="prediction ${risk?'blockedPrediction':''}"><div class="line"><span>${icon(p?'sparkles':'pencil')}${p?(risk?'Blocked suggestion':'Model suggestion'):j.status==='scoring'?'Waiting for n8n':'Human decision'} <small>${h(j.source||'Local ML')}</small></span>
  ${p?`<button id="json" aria-expanded="false">${icon('code')}JSON</button>`:''}</div>
- ${p?`<div class="line result"><strong>${h(p.category)}</strong><span>${pct(p.confidence)} confidence</span></div><div class="track"><i style="width:${pct(p.confidence)}"></i></div><p>${h(p.reason)}</p><pre hidden>${h(JSON.stringify(p,null,2))}</pre>`:`<p>${h(j.flag||'No suggestion available. Choose the best label.')}</p>`}</div>
+ ${p?`<div class="line result"><strong>${h(p.category)}</strong><span>${pct(p.confidence)} ${risk?'raw score':'confidence'}</span></div><div class="track"><i style="width:${pct(p.confidence)}"></i></div><p>${h(p.reason)}</p><pre hidden>${h(JSON.stringify(p,null,2))}</pre>`:`<p>${h(j.flag||'No suggestion available. Choose the best label.')}</p>`}</div>
+ ${inspectPanel(j)}
  ${j.meaning?`<details class="meaningWhy"><summary>${icon('cpu')}How the AI chose this label</summary><p>Compared the message with your definition of <strong>${h(p.category)}</strong> — ${h(j.meaning.description)}</p><p>Similarity to this label was ${j.meaning.score.toFixed(2)}. The next closest was ${h(j.meaning.runnerUp)} at ${j.meaning.next.toFixed(2)}. Confidence reflects the strength of the match compared with alternatives. It is not a measured accuracy rate.</p><p>The original five-category model suggested ${h(j.meaning.original.category)}.</p></details>`:''}
  ${matches.length?`<div class="phraseMatch"><strong>${icon('tag')} ${j.meaning?'Compare labels':matches.length===1?'Your phrase matched':'Your phrase rules matched'}</strong><p>${h(matches.join(' · '))} ${matches.length===1?'is ready for your approval.':'are possible labels. Choose one below.'}</p></div>`:''}
  ${review(j)||(editing&&editable)?`<form id="decision" data-id="${h(j.id)}"><div class="line"><label for="category">${j.final?'Change label':'Your decision'}</label>${offline?`<button type="button" id="newLabel">${icon('plus')}New label</button>`:''}</div>
@@ -161,8 +163,8 @@ function configure(){
  modal('Settings',`${settingsTabs('rules')}<form id="configure"><p>Applies to incoming messages. Existing decisions stay intact.</p>
  <fieldset><legend>How should Relay classify mail?</legend>
  ${Object.keys(modes).map(m=>`<label class="choice">${icon(modeIcon[m])}<span>${modes[m]}<small>${desc[m]}</small></span><input type="radio" name="mode" value="${m}" ${s.mode===m?'checked':''}></label>`).join('')}</fieldset>
- <div id="modelOptions"><label for="engine">Classifier</label><select id="engine"><option value="local">Local ML · Naive Bayes</option><option value="openrouter" ${s.engine==='openrouter'?'selected':''} ${!state.model?'disabled':''}>OpenRouter · ${h(state.model||'server setup required')}</option></select>
- <div id="cloud"><label class="consent"><input type="checkbox" id="consent">Allow subjects and excerpts to leave this device for OpenRouter and its provider. Charges may apply.</label>
+ <div id="modelOptions"><label for="engine">Classifier</label><select id="engine"><option value="local">Local ML · Naive Bayes</option><option value="openrouter" ${s.engine==='openrouter'?'selected':''} ${!state.model?'disabled':''}>OpenRouter · ${h(state.model||'server setup required')}</option><option value="agent" ${s.engine==='agent'?'selected':''} ${!state.agent?'disabled':''}>n8n AI Agent · ${h(state.agent?state.model:'worker setup required')}</option></select>
+ <div id="cloud"><label class="consent"><input type="checkbox" id="consent">Allow subjects and excerpts to go to OpenRouter and its provider. Agent mode also shares selected thread signals and matching label pairs and stores local message vectors. Charges may apply.</label>
  <button type="button" id="probe">${icon('cloud')}Test with one synthetic message</button><p id="probeResult"></p></div>
  ${!state.model&&state.mode!=='preview'?`<details><summary>${icon('cloud')}Connect OpenRouter in n8n setup</summary><p>Run the local Relay service with RELAY_ALLOW_EXTERNAL=yes, RELAY_OPENROUTER_MODEL and OPENROUTER_API_KEY. Open its local URL and select OpenRouter here. Keep keys out of this browser file.</p></details>`:''}
  <div id="limit"><label for="cutoff">Auto-label threshold <output>${s.cutoff}%</output></label><input type="range" id="cutoff" min="85" max="100" value="${s.cutoff}"><p>Safety flags always go to review.</p></div></div>
@@ -172,7 +174,7 @@ function configure(){
 function adjust(){
  const m=$('input[name=mode]:checked').value;
  $('#modelOptions').hidden=m==='manual';$('#limit').hidden=m!=='automatic';
- $('#cloud').hidden=$('#engine').value!=='openrouter'||m==='manual';
+ $('#cloud').hidden=$('#engine').value==='local'||m==='manual';
  $('#consent').required=!$('#cloud').hidden;
  $('#probe').disabled=!$('#consent').checked;
 }
@@ -203,6 +205,7 @@ document.addEventListener('click',async e=>{
  const d=b.dataset;
  try{
    if(d.page){switchPage(d.page);return;}
+   if(d.forget&&!offline){await api('forget',{id:d.forget});await refresh();toast('Removed from future searches. Decision history retained.');return;}
    if(d.label){
      if(dlg.open)dlg.close();
      resetView();page='inbox';filter='labeled';activeLabel=d.label;
@@ -289,7 +292,7 @@ async function init(){
  }
  try{await refresh();}catch{render();}
  if(!offline)setInterval(async()=>{
-   if(busy||editing||dlg.open||page==='guide'||$('.alertItem[open]')||document.activeElement?.closest('form,.lookup')||$('#decision details[open]'))return;
+   if(busy||editing||dlg.open||page==='guide'||$('.alertItem[open]')||document.activeElement?.closest('form,.lookup')||$('.inspector[open]')||$('#decision details[open]'))return;
    try{const next=await api('state');if(!loaded||next.events[0]?.eventId!==state.events[0]?.eventId){
      const a=next.events.find(t=>t.kind==='Alert'&&t.eventId>(state.events[0]?.eventId||0));
      if(a)toast(a.detail);state=next;loaded=true;render();

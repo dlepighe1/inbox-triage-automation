@@ -59,7 +59,7 @@ def head(p,topic,title,subtitle):
     txt(44,122,subtitle,15,'R',grey)
     rule(44,651,996,651)
     txt(44,677,'LOCAL PROTOTYPE     /     SYNTHETIC EMAIL',10,'B',grey)
-    txt(996,678,'0'+str(p)+'    /    0'+str(4 if design else 3),11,'S',grey,'r')
+    txt(996,678,'0'+str(p)+'    /    04',11,'S',grey,'r')
 def link(x,y,label,url):
     txt(x,y,label,12,'S',rust)
     w=fm.stringWidth(label,'S',12)
@@ -74,11 +74,11 @@ def caption(x,y,title,body,w):
     txt(x,y,title,15,'B')
     para(x,y+24,body,w,13,18)
 design=False
-head(1,'Blueprint','One decision per message','The classifier proposes a label. The local service checks the proposal before Gmail can receive it.')
+head(1,'Blueprint','Relay  /  Human-supervised email triage','A native n8n AI Agent selects tools. The local service checks each proposal before Gmail can receive it.')
 for i,(label,body) in enumerate([
     ('Receive','Read ID, subject and snippet.'),
     ('Claim once','Skip IDs already in SQLite.'),
-    ('Classify','Use ML, AI or manual review.'),
+    ('Classify','Local ML, agent or reviewer.'),
     ('Validate','Check schema, score and flags.')]):
     x=44+i*243
     stage(x,158,221,'0'+str(i+1),label,body)
@@ -114,7 +114,7 @@ for i,(key,name) in enumerate([('keyword','Keyword rule'),('model','Local Naive 
     if i<2:rule(44,y+20,996,y+20)
 para(44,423,'Of 20 Important messages, nine triggered immediate alerts. Eleven waited for review. None were automatically assigned the wrong label in this sample. A delayed alert can still miss a deadline.',906,17,24,ink,'S')
 caption(44,523,'Cost per 100','Both local approaches incur $0 in model API fees. Compute, labor, hosting and optional OpenRouter charges are excluded.',280)
-caption(370,523,'Illustrative time saving','At 20 seconds per manual label and 25 per review, 54 reviews would save 10.8 minutes per 100. No human time study has run.',278)
+caption(370,523,'Review effort','55 of 100 examples require review. The separate timed study compares human decisions with and without suggestions.',278)
 caption(694,523,'Evidence boundary','An AI assistant wrote and labeled these examples. The separate 100-item human study is pending. No real inbox was used.',288)
 c.showPage()
 head(3,'Implementation','What can be verified today','A local n8n demo supports replay, corrections and configurable routing. Connected providers need live validation.')
@@ -127,6 +127,31 @@ for i,(a,b,l,url) in enumerate([
     y=153+i*96
     rule(44,y,996,y);txt(44,y+32,a,16,'B')
     para(44,y+55,b,704,13,17);link(795,y+42,l,url)
+c.showPage()
+head(4,'Agent walkthrough','When a high score still needs review','A real n8n AI Agent executed this synthetic example with a simulated model response. No Gmail account was connected.')
+proof=json.loads((base/'output'/'agent-proof.json').read_text())
+assert proof['trace']==['extractDeadline','requestHumanReview'] and proof['status']=='review'
+rect(44,155,952,92,ink,9)
+txt(65,183,'ALEX RIVERA    /    THOUGHTS ON THE NEW MOCKUPS?',11,'B','#9BE9D6')
+txt(65,220,'“I left two options in the folder. Which one feels easier to use?”',21,'S',white)
+for i,(label,body) in enumerate([
+    ('Local triage','Uncertain. Queue one case.'),
+    ('Deadline tool','No explicit deadline found.'),
+    ('Review tool','Require a person to decide.'),
+    ('Policy check','Hold the 97% suggestion.')]):
+    x=44+i*243
+    stage(x,287,221,'0'+str(i+1),label,body,'#FFEDE5' if i==3 else white)
+    if i<3:arrow(x+221,332,x+241,332)
+caption(44,430,'Six scoped tools','The agent can check deadlines, payment status, risk, earlier thread decisions and similar corrections. Its sixth tool can require review.',291)
+caption(370,430,'Correction memory','Relay compares local embeddings. It supplies similar corrected labels as hints and lets the reviewer remove an example from future searches.',282)
+caption(694,430,'Safety evaluation','All 110 targeted examples went to review. They cover sensitive requests, failed payments, cancellations, quoted mail and prompt injection.',282)
+rule(44,561,996,561)
+txt(44,594,'Run the workflow check',15,'B')
+txt(44,621,'npm run smoke:agent',15,'M',green)
+txt(370,594,'Open the n8n worker',15,'B')
+txt(370,621,'exports/05-agent-demo.json',14,'M',green)
+txt(694,594,'Inspect the trace',15,'B')
+txt(694,621,'output/agent-proof.json',14,'M',green)
 c.showPage()
 c.save()
 design=True

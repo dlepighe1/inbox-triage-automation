@@ -1,5 +1,7 @@
 # Relay design and research notes
 
+The optional [n8n agent](agent.md) adds a bounded tool loop after local triage and before any delivery. The five-category model and single-call OpenRouter paths below remain independently selectable. Live intake now also uses the Gmail thread identifier for mailbox-local lookups. Agent mode can reference changed labels via stored embeddings. It never retrains the underlying models.
+
 [Interactive prototype](../Relay.html) · [Workflow layout](../output/pdf/Automation.pdf) · [UI and wireframes](../UI-UX/Review-desk.pdf) · [100-message benchmark](results.md)
 
 ## The job
@@ -42,7 +44,7 @@ flowchart LR
 
 **Sample path.** A Manual Trigger and a local sample list replace Gmail intake. The service records simulated labels in SQLite. Both paths use the same embedded classifier and server policy. The browser file uses the same policy with local storage.
 
-**Live intake.** Gmail Trigger polls the Inbox for both read and unread messages. The workflow retains only the Gmail message ID, up to 250 subject characters and up to 1,600 characters of the available snippet. No attachments, links or remote images are loaded. Gmail snippets can omit context. Empty snippets go to review. The local live review desk uses a Gmail link to check the original in the connected account and keeps the body out of the ledger.
+**Live intake.** Gmail Trigger polls the Inbox for both read and unread messages. The workflow retains only the Gmail message and thread IDs, up to 250 subject characters and up to 1,600 characters of the available snippet. No attachments, links or remote images are loaded. Gmail snippets can omit context. Empty snippets go to review. The local live review desk uses a Gmail link to check the original in the connected account and keeps the body out of the ledger.
 
 **Model contract.** The Code node uses multinomial Naive Bayes with binary term counts, equal priors and additive smoothing of 0.5. Reasons name up to three influential training words. Out-of-vocabulary text has little evidence. A score describes model preference and is not a calibrated probability. This is the default path. The optional [OpenRouter adapter](openrouter.md) runs at claim time and uses the same output contract.
 

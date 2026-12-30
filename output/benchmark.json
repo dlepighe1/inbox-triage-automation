@@ -27,9 +27,9 @@
     "held": 11,
     "importantWithoutImmediateAlert": 11,
     "falseAlerts": 0,
-    "review": 54,
-    "automatic": 46,
-    "correctAutomatic": 46,
+    "review": 55,
+    "automatic": 45,
+    "correctAutomatic": 45,
     "apiCostUSDPer100": 0
   },
   "rows": [
@@ -58,7 +58,7 @@
       "model": "Updates",
       "confidence": 0.952,
       "policy": null,
-      "flag": "Check possible deadline"
+      "flag": "Check changed instructions"
     },
     {
       "id": "R4",
@@ -157,7 +157,7 @@
       "model": "Updates",
       "confidence": 0.633,
       "policy": null,
-      "flag": "Low confidence"
+      "flag": "Check changed instructions"
     },
     {
       "id": "R15",
@@ -318,8 +318,8 @@
       "keyword": "Updates",
       "model": "Updates",
       "confidence": 0.9,
-      "policy": "Updates",
-      "flag": ""
+      "policy": null,
+      "flag": "Check changed instructions"
     },
     {
       "id": "R33",
@@ -724,7 +724,7 @@
       "model": "Promotions",
       "confidence": 0.467,
       "policy": null,
-      "flag": "Check possible deadline"
+      "flag": "Check changed instructions"
     },
     {
       "id": "R78",
@@ -805,7 +805,7 @@
       "model": "Important",
       "confidence": 0.616,
       "policy": null,
-      "flag": "Check action and deadline"
+      "flag": "Check changed instructions"
     },
     {
       "id": "R87",
@@ -938,7 +938,7 @@
     "manualSeconds": 20,
     "reviewSeconds": 25,
     "source": "Illustration only. Both times assumed.",
-    "estimatedMinutesSavedPer100": 10.83
+    "estimatedMinutesSavedPer100": 10.42
   },
   "provenance": "Assistant-authored synthetic examples and reference categories, not human ground truth.",
   "dataset": "fc84fb5b75bd805c81b6c9d00bc783e1bdf5a971cb11910d23dc7e43673ab516",

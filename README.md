@@ -1,6 +1,10 @@
-# Inbox triage automation
+# Relay · Human-supervised email triage in n8n
 
-**Relay** is a human-reviewed email classifier built with n8n, JavaScript and SQLite. It decides which emails can be labeled automatically and which ones need a person. The model has no mailbox tools. The Gmail workflow changes only Relay labels.
+**Relay** combines a native n8n AI Agent with local classification, semantic correction memory and a SQLite review desk. The agent selects from six tools and proposes a label. A separate policy decides whether a person must approve it. Only the delivery workflow can change the five Relay labels.
+
+[**Inspect the AI Agent workflow**](exports/05-agent-demo.json) · [Architecture and setup](docs/agent.md) · [Native execution evidence](output/agent-proof.json) · [Decision inspector](UI-UX/screens/decision-inspector.png) · [Insights](UI-UX/screens/insights.png)
+
+**Evidence so far.** The actual n8n agent ran against a simulated model transport. It called two tools and honored a review veto on a 97% suggestion. Live OpenRouter, Gmail delivery, independent accuracy and time saved remain unverified. The guest experience runs local models only. Download the current files for the newest UI.
 
 [**Try Relay as a guest**](https://relay-inbox-triage.leorangers77.chatgpt.site) · [**Read the step-by-step workflow guide**](https://relay-inbox-triage.leorangers77.chatgpt.site/guide) · [Guide on GitHub](docs/guide.md)
 
@@ -19,6 +23,12 @@ flowchart LR
    B -->|New| D{Mode}
    D -->|Manual| G[Human review]
    D -->|Automatic or assisted| E[Local ML or OpenRouter]
+   D -->|Agent mode| T{Local triage}
+   T -->|Risk| G
+   T -->|Clear| F
+   T -->|Needs context| A1[n8n AI Agent]
+   A1 <--> A2[Six case tools]
+   A1 --> F
    E --> F{Schema, confidence and safety}
    F -->|Uncertain or assisted| G
    F -->|Eligible| H[(Label queue)]
@@ -34,6 +44,10 @@ The default local model returns three validated fields. This example comes from 
 ```
 
 ## Try it
+
+**Explore the agent without credentials.** Run `npm run smoke:agent` with a local n8n installation. To inspect the graph visually, import the inactive [demo worker](exports/05-agent-demo.json). Use [06-agent-gmail](exports/06-agent-gmail.json) only with the separate disposable mailbox setup. No provider key belongs in either workflow. [Walkthrough and limitations](docs/agent.md)
+
+**Try a safety check.** In the downloaded demo choose **Try a message**. Enter “Your payment was not received.” Open **Decision inspector** to see why review overrides the suggestion. Correct the category and inspect **Insights** for the change. Reviewer agreement reflects decisions a person has checked. Open **View a recorded n8n agent run** under Insights for an example trace from the isolated test.
 
 **No setup.** Open the [guest inbox](https://relay-inbox-triage.leorangers77.chatgpt.site) or download [Relay.html](Relay.html) and open the saved file locally. The standalone [Guide.html](Guide.html) can be opened beside it. Both include their own fonts and styling. Choose **Needs review**, open Alex Rivera’s message, change Updates to Requests and save a note. Inspect **Activity**, then **Replay batch**. Open **Labeled** to edit a saved category. Try the Bright Goods message to see an injection flag override a high score.
 
@@ -73,7 +87,9 @@ An AI assistant wrote and labeled this development set before running either cla
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Keyword rule | 64 / 100 | 11 | 0 | 8 | 0 |
 | Local model alone | 77 / 100 | 7 | 0 | 8 | 0 |
-| Local model + policy | 46 / 46 | 0 | 11 | 0 | 54 |
+| Local model + policy | 45 / 45 | 0 | 11 | 0 | 55 |
+
+The stricter policy held all [110 targeted safety cases](output/challenges.json) and all nine cancelled variants of previously accepted Important messages. These AI-authored regression cases test review routing. They do not establish live accuracy or general phishing detection.
 
 The policy alerted immediately on **9 of 20** Important examples. Eleven waited for a person. The automatic subset had zero errors in this small synthetic run. This does not predict production accuracy. Each local approach costs $0 in model API fees. [Results and assumptions](docs/results.md) explain time estimates, potential costs and the separate [blind human-labeling tool](Label-study.html).
 
@@ -82,17 +98,22 @@ The policy alerted immediately on **9 of 20** Important examples. Eleven waited 
 ```sh
 npm test
 npm run benchmark
+npm run challenge
 npm run smoke
+npm run smoke:agent
 ```
 
 - The Node tests exercise output validation, injection checks, idempotency, stale claims, reviewer edits, lease recovery, a mocked OpenRouter transport and input separation.
 - The benchmark writes per-message [results](output/benchmark.json). No model is run on the blind study by these commands.
 - Stop the server before smoke testing. The smoke test uses ports 4391, 4393, 58978 and 58979, a fresh temporary n8n home, a synthetic HTTP 503 and two manual demo runs. It also exercises a separate copy of the preview with a synthetic data source in place of the Gmail read step. It assumes standard Windows npm-global n8n. Elsewhere set `N8N_BIN` to the actual n8n JavaScript CLI entry point.
-- `npm ci --ignore-scripts` and `npm run build` regenerate HTML and workflow templates. `npm run export` imports those templates into isolated n8n, exports all four, strips instance metadata, verifies the graph matches and checks for secret patterns. Use `exports/` for distribution.
+- `npm ci --ignore-scripts` and `npm run build` regenerate HTML and workflow templates. `npm run export` imports those templates into isolated n8n, exports all six, strips instance metadata, verifies the graph matches and checks for secret patterns. Use `exports/` for distribution.
+- [CI](.github/workflows/ci.yml) runs offline checks on pushes and pull requests. [Timed comparison](Timing-study.html) and [blind labels](Label-study.html) are separate studies. See [measurement protocol](docs/results.md) for cost and pilot reporting.
 - Run `python scripts/guest.py` for guest browser tests of simulated deliveries, private imports, reloads, responsive layouts and aggregate counters. Run `node scripts/build.mjs` to regenerate just the two browser pages from their source and [guide](docs/guide.md).
 - For screenshots, screen recording and the two PDFs, run `python scripts/screens.py`, `python scripts/demo.py` and `python scripts/brief.py` on Windows with Playwright Chromium, FFmpeg, ReportLab, Segoe UI and Consolas available.
 
 ## Boundaries
+
+Original Relay code is available under the [MIT license](LICENSE). The [embedding model](models/LICENSE), icons and font retain their own notices.
 
 Verified locally with Node 22.24.0 and n8n 2.8.4. The JavaScript demo runs without the Python task runner. Gmail OAuth, live model inference and automatic error-trigger delivery require separate verification. The live workflow checks the message ID and label IDs after each change. It never sends, replies to, deletes or archives mail. Provider timeouts may repeat an idempotent label operation. SQLite prevents a second recorded classification per retained message ID.
 
