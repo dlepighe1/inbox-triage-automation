@@ -46,8 +46,8 @@ nav b{background:#fec099;color:#402315;min-width:17px;font-size:11px;border-radi
 .headline{margin:30px 2px 22px}
 .headline p{margin-top:6px;color:#d2e4f3;font-size:14px}.headline p span{padding:0 4px}
 .controls{gap:12px}
-.controls button,.primary,.saved button{min-height:44px;padding:0 17px}
-#mode,.saved button,#probe,.entry button{background:#122f43a8;box-shadow:inset 0 0 0 1px var(--line)}
+.controls button,.primary,#edit{min-height:44px;padding:0 17px}
+#mode,#edit,#probe,.entry button{background:#122f43a8;box-shadow:inset 0 0 0 1px var(--line)}
 #mode svg:first-child{color:var(--a)}#mode svg:last-child{width:15px}
 .primary{background:#8cefd9;color:#082b33;box-shadow:inset 0 1px 0 #ffffffa1,0 6px 14px #05162929;font-weight:710}
 .primary:enabled:hover{color:#062b33;background:#acffed;transform:translateY(-1px)}
@@ -65,12 +65,17 @@ nav b{background:#fec099;color:#402315;min-width:17px;font-size:11px;border-radi
 #sort{width:40px;min-height:40px;padding:0}
 #sort:hover svg{transform:rotate(180deg)}
 .rows{max-height:clamp(374px,calc(100dvh - 431px),540px);overflow:auto;scrollbar-width:thin;scrollbar-color:#c0e6ff4d transparent;min-height:310px;padding-right:2px}
-.row{width:100%;justify-content:start;text-align:left;padding:17px 13px;gap:13px;position:relative;border-radius:12px;transition:background .2s}
+.row{display:flex;align-items:center;width:100%;padding:17px 13px;gap:13px;position:relative;border-radius:12px;transition:background .2s}
+.openMail{flex:1;min-width:0;padding:0;gap:inherit;text-align:left}
+.openMail:active{transform:none}
+.openMail::after{content:'';position:absolute;inset:0;border-radius:12px}
+.row-meta button{position:relative}
 .row+.row:before{content:'';position:absolute;top:0;left:63px;right:12px;height:1px;background:#c9edff19}
 .row:hover{background:#bfe9ff0c;color:white}
-.row[aria-pressed=true]{background:linear-gradient(112deg,#52ddd52e,#86cbff12);box-shadow:inset 0 0 0 1px #88f4dc62}
-.row[aria-pressed=true] .avatar{transform:scale(1.06)}
-.row:focus-visible{outline-offset:-3px}
+.row:has(.openMail[aria-pressed=true]){background:linear-gradient(112deg,#52ddd52e,#86cbff12);box-shadow:inset 0 0 0 1px #88f4dc62}
+.openMail[aria-pressed=true] .avatar{transform:scale(1.06)}
+.openMail:focus-visible{outline:none}
+.openMail:focus-visible::after{outline:3px solid var(--a);outline-offset:-3px}
 .avatar{width:39px;height:39px;border-radius:50%;color:#213d61;background:#b9d7ff;font-size:13px;font-weight:720;transition:transform .35s var(--ease)}
 .a1{color:#612e25;background:#ffc6ae}.a2{color:#174e45;background:#aff0d8}.a3{color:#46396e;background:#d3c9ff}.a4{color:#60401c;background:#f9da9b}
 .who{display:grid;min-width:0;gap:4px;flex:1}
@@ -342,8 +347,14 @@ html:has(.reader){scroll-behavior:smooth}
 .labelRow{display:flex;align-items:center;gap:7px;padding:10px 0;border-bottom:1px solid var(--line)}
 .labelRow>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .labelRow small{margin:5px 0 0}
-.labelRow button{width:36px;min-height:36px;padding:0;background:var(--sub)}
-.labelRow button:hover{background:#c9faff1e}
+.labelRow>button{width:36px;min-height:36px;padding:0;background:var(--sub)}
+.labelRow>button:hover{background:#c9faff1e}
+button.badge{min-height:26px}
+button.badge:hover{filter:brightness(1.2);text-decoration:underline;text-underline-offset:3px}
+.labelFilter{margin:0 6px 10px;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.labelFilter button{min-width:0;min-height:32px;text-align:left}
+.labelFilter svg{width:15px;height:15px}
+.labelFilter span{white-space:nowrap}
 .labelFoot{line-height:1.6}
 .phraseMatch{padding:12px 14px;border-radius:12px;background:#9b8aff15;box-shadow:inset 0 0 0 1px #c3b3ff38;margin:-6px 0 18px;font-size:14px}
 .phraseMatch strong{color:#e1d7ff;display:flex;align-items:center;gap:7px}
@@ -415,6 +426,7 @@ html:has(.reader){scroll-behavior:smooth}
 <main><div class="headline"><h1>How Relay works</h1></div><div class="reader"><aside class="glass" aria-label="Chapters"><a href="#chapter-1">A two-minute tour</a><a href="#chapter-2">Choose a mailbox</a><a href="#chapter-3">Needs review and Activity</a><a href="#chapter-4">Create your own labels</a><a href="#chapter-5">Bring a CSV or JSON file</a><a href="#chapter-6">Rules and valid decisions</a><a href="#chapter-7">How n8n connects the steps</a><a href="#chapter-8">01 · Sample workflow</a><a href="#chapter-9">02 · Live Gmail workflow</a><a href="#chapter-10">03 · Failed run alert</a><a href="#chapter-11">04 · Private Gmail preview</a><a href="#chapter-12">What alerts and tags mean</a><a href="#chapter-13">Reliability and privacy</a></aside><section class="glass"><h2 id="chapter-1">A two-minute tour</h2>
 <p>Relay begins with five categories. In the guest demo you can also create your own labels. You decide how much to automate. No workflow sends, replies to, archives or deletes mail.</p>
 <ol><li>Open <strong>Inbox</strong>. All mail shows every message, including those still waiting for a decision. The default work inbox starts with nine examples. Four need review under the default rules.</li><li>Choose <strong>Needs review</strong> and open Alex Rivera’s message. Read the request. The sender asks for help without a deadline. Pick <strong>Requests</strong>, add an optional note and save. The row leaves the review list. Find it under <strong>Labeled</strong>.</li><li>Open <strong>Activity</strong>. Look for the earlier suggestion, your decision and your note. You can still use <strong>Edit label</strong> from the inbox. Corrections record your judgment without retraining the model.</li><li>Return to <strong>Inbox</strong>. Choose <strong>Run simulation</strong> and try <strong>Delivery failure</strong>. After three attempts, open the alert and choose <strong>Restore delivery</strong>. Look for one new message. Try <strong>Duplicate delivery</strong> to see an existing ID skipped.</li></ol>
+<p><strong>Find mail by label.</strong> Click a label on a message to see every email with that label, including your own custom labels. Only saved labels count. Choose <strong>All mail</strong> or click the <strong>×</strong> to clear the filter.</p>
 <h2 id="chapter-2">Choose a mailbox</h2>
 <p><strong>Guest demo</strong> runs on your device. The Sim account is already open. It imitates an inbox with incoming messages, labels and failures. The public site runs the same local classifier as the workflow. It does not connect to n8n or Google.</p>
 <p><strong>Settings → Inboxes</strong> lets you choose Work &amp; interviews, Orders &amp; payments, Campus life or a file. Check the selection, choose <strong>Switch &amp; reload</strong> and confirm. Cancel keeps your current work. Confirming replaces the messages, notes and history in this tab and keeps the classification rules.</p>

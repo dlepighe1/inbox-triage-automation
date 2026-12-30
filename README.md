@@ -42,6 +42,7 @@ The default local model returns three validated fields. This example comes from 
 | To try | Go to | Expected result |
 | --- | --- | --- |
 | Create a personal label | Settings → Labels → Create label | Describe a topic to label new mail by meaning, or use manual and phrase-only rules |
+| [Find mail by label](UI-UX/screens/label-filter.png) | Click a saved label on a message | See every email with that built-in or custom label. Choose All mail to clear the filter |
 | Follow a correction | Inbox → Needs review → Save label → Activity | The queue shrinks and the log shows the change, note and time |
 | Switch between work, shopping and campus | Settings → Inboxes | Confirm to reload with nine examples and your current rules |
 | Use your own fictional examples | Settings → Inboxes → CSV or JSON example | Validate and load 1–200 rows with subject and text, up to 1 MiB |

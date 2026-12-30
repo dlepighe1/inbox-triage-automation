@@ -5,7 +5,7 @@ const offline=location.protocol==='file:'||!(location.hostname==='127.0.0.1'&&['
 const key='relay.desk.v2';
 let dataset='work', mails=samples;
 let state={jobs:[],events:[],labels:[],mode:offline?'offline':'server',settings:{...defaultSettings}};
-let page='inbox',filter='all',query='',selected='',editing=false,busy=false,loaded=false,timer,sort=false;
+let page='inbox',filter='all',activeLabel='',query='',selected='',editing=false,busy=false,loaded=false,timer,sort=false;
 const pct=v=>Math.round(v*1000)/10+'%';
 const title=j=>j.subject||'Gmail message '+j.id;
 const review=j=>j.status==='review';
@@ -15,7 +15,7 @@ function saveDraft(){
  if(form)drafts.set(form.dataset.id,{label:$('#category').value,note:$('#note').value,open:$('#decision details').open,editing});
 }
 function focusRow(id){
- const row=[...document.querySelectorAll('.row')].find(b=>b.dataset.id===id)||$('.row');
+ const row=[...document.querySelectorAll('.openMail')].find(b=>b.dataset.id===id)||$('.openMail');
  if(row){row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'});}
  else $('#search')?.focus();
 }
@@ -69,10 +69,11 @@ async function api(path,body){
 }
 function filtered(){
  const list=state.jobs.filter(j=>(filter==='all'||(filter==='review'?review(j):j.status==='labeled'))&&
+   (!activeLabel||j.final===activeLabel)&&
    [j.sender,j.subject,j.id,j.flag,j.final,j.prediction?.category,review(j)?j.suggestions?.join(' '):''].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
  return sort?list.sort((a,b)=>(a.prediction?.confidence??-1)-(b.prediction?.confidence??-1)):list;
 }
-function resetView(){selected='';editing=false;query='';sort=false;}
+function resetView(){selected='';editing=false;query='';sort=false;activeLabel='';}
 async function refresh(){if(!offline)state=await api('state');loaded=true;render();}
 function render(){
  const mode=state.settings.mode,n=state.events.filter(e=>e.kind==='Alert').length;
@@ -96,6 +97,7 @@ function inbox(){
  ${filter==='review'?`<div class="queueHelp">${icon('clock')}<p><strong>Waiting for you</strong>Check the message and choose a label. Saving it clears it from this list and records your choice in <button data-page="activity">Activity</button>.</p></div>`:''}
  <div class="lookup"><label>${icon('search')}<input type="search" id="search" aria-label="Search mail" placeholder="Search messages or labels" value="${h(query)}"></label>
  <button id="sort" title="Lowest confidence first" aria-label="Lowest confidence first" aria-pressed="${sort}">${icon('arrows-sort')}</button></div>
+ ${activeLabel?`<div class="labelFilter"><button type="button" class="badge ${labelTone(activeLabel)}" data-filter="all" aria-label="Clear ${h(activeLabel)} and show all mail" title="Show all mail">${icon('tag')}${h(activeLabel)}${icon('x')}</button><span role="status"></span></div>`:''}
  <div class="rows"></div></div><article class="glass"></article></section>`;
 }
 function avatar(j){
@@ -104,14 +106,16 @@ function avatar(j){
 }
 function drawDesk(){
  const matches=filtered(),current=matches.find(j=>j.id===selected)||matches[0];
+ if(activeLabel)$('.labelFilter [role=status]').textContent=matches.length+(matches.length===1?' message':' messages');
  $('.desk').classList.toggle('picked',!!selected&&!!current);
  $('.rows').innerHTML=matches.map(j=>{
   const danger=j.flag?.includes('injection')&&!j.final;
   const status=review(j)?(danger?'Safety flag':'Review'):j.status==='labeled'?j.final:j.status;
-  return `<button class="row" data-id="${h(j.id)}" aria-pressed="${j===current}">
-  ${avatar(j)}<span class="who"><strong>${h(name(j))}</strong><span>${h(title(j))}</span></span>
-  <span class="row-meta"><span class="badge ${danger?'danger':review(j)?'hold':j.final==='Important'?'important':isCustom(j.final)?'userLabel':''}" title="${h(status)}">${h(status)}</span>
-  ${j.final&&j.final!==j.prediction?.category?'Manual':j.prediction?pct(j.prediction.confidence):'Manual'}</span></button>`;
+  const confidence=j.final&&j.final!==j.prediction?.category?'Manual':j.prediction?pct(j.prediction.confidence):'Manual';
+  return `<div class="row"><button class="openMail" data-id="${h(j.id)}" aria-pressed="${j===current}" aria-label="${h([name(j),title(j),status,confidence].join(', '))}">
+  ${avatar(j)}<span class="who"><strong>${h(name(j))}</strong><span>${h(title(j))}</span></span></button>
+  <span class="row-meta">${j.status==='labeled'?labelPill(j.final):`<span class="badge ${danger?'danger':review(j)?'hold':''}">${h(status)}</span>`}
+  ${confidence}</span></div>`;
  }).join('')||`<div class="empty">${state.jobs.length?'No messages match this view.':state.mode==='server'?'Run 01-demo in n8n and refresh.':'Waiting for the next inbox poll.'}</div>`;
  const draft=current&&drafts.get(current.id);
  if(draft?.editing)editing=true;
@@ -144,7 +148,7 @@ function detail(j){
  <p id="definition">${h(labelMeaning(pick))}</p>
  <details><summary>${icon('pencil')}Add a review note</summary><input id="note" maxlength="140" aria-label="Review note" placeholder="Optional reason, without private details"></details>
  ${j.final?'<button type="button" id="cancelEdit">Cancel edit</button>':''}</form>`:
- `<div class="line saved"><span class="badge ${isCustom(j.final)?'userLabel':''}">${icon('tag')}${h(j.final||'Processing')}</span>${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
+ `<div class="line saved">${j.status==='labeled'?labelPill(j.final,true):`<span class="badge">${icon('tag')}${h(j.final||'Processing')}</span>`}${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
  <p>${h(j.final?labelMeaning(j.final):'')}${!editable?' Check Activity for the delivery status.':''}</p>`}</div>`;
 }
 function modal(title,html){
@@ -199,9 +203,15 @@ document.addEventListener('click',async e=>{
  const d=b.dataset;
  try{
    if(d.page){switchPage(d.page);return;}
+   if(d.label){
+     if(dlg.open)dlg.close();
+     resetView();page='inbox';filter='labeled';activeLabel=d.label;
+     render();fadeIn($('.desk'));$('.labelFilter button').focus();
+     return;
+   }
    if(await guestClick(b))return;
    if(d.filter){filter=d.filter;resetView();render();fadeIn($('.desk'));$('.tabs [aria-pressed=true]').focus();}
-   if(b.matches('.row')){
+   if(b.matches('.openMail')){
      selected=d.id;editing=false;drawDesk();
      if(innerWidth<800){window.scrollTo(0,0);$('#back').focus({preventScroll:true});}
      else if(e.detail===0)($('#category')||$('#edit')||$('#json'))?.focus();
@@ -260,7 +270,7 @@ document.addEventListener('submit',async e=>{
        if(category==='Important')eventLog('Alert',id,'Important message');
        save();
      }else await api(isEdit?'edit':'review',{id,category,note,version:j.version});
-     drafts.delete(id);editing=false;selected=filter==='review'?'':id;await refresh();
+     drafts.delete(id);editing=false;selected=filter==='review'||(activeLabel&&category!==activeLabel)?'':id;await refresh();
      if(innerWidth<800&&selected)$('#back').focus();else focusRow(selected);
      toast(category+' saved. Decision logged in Activity.');
    }

@@ -165,8 +165,14 @@ html:has(.reader){scroll-behavior:smooth}
 .labelRow{display:flex;align-items:center;gap:7px;padding:10px 0;border-bottom:1px solid var(--line)}
 .labelRow>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .labelRow small{margin:5px 0 0}
-.labelRow button{width:36px;min-height:36px;padding:0;background:var(--sub)}
-.labelRow button:hover{background:#c9faff1e}
+.labelRow>button{width:36px;min-height:36px;padding:0;background:var(--sub)}
+.labelRow>button:hover{background:#c9faff1e}
+button.badge{min-height:26px}
+button.badge:hover{filter:brightness(1.2);text-decoration:underline;text-underline-offset:3px}
+.labelFilter{margin:0 6px 10px;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.labelFilter button{min-width:0;min-height:32px;text-align:left}
+.labelFilter svg{width:15px;height:15px}
+.labelFilter span{white-space:nowrap}
 .labelFoot{line-height:1.6}
 .phraseMatch{padding:12px 14px;border-radius:12px;background:#9b8aff15;box-shadow:inset 0 0 0 1px #c3b3ff38;margin:-6px 0 18px;font-size:14px}
 .phraseMatch strong{color:#e1d7ff;display:flex;align-items:center;gap:7px}

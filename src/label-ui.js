@@ -3,6 +3,11 @@ function customLabels(){
  return Array.isArray(state.labels)?state.labels:[];
 }
 function isCustom(value){return customLabels().some(l=>l.name===value);}
+function labelTone(value){return isCustom(value)?'userLabel':value==='Important'?'important':'';}
+function labelPill(value,withIcon=false){
+ const label=h(value),hint='Show all mail labeled '+label;
+ return `<button type="button" class="badge ${labelTone(value)}" data-label="${label}" title="${hint}" aria-label="${hint}">${withIcon?icon('tag'):''}${label}</button>`;
+}
 function labelMeaning(value){
  if(categories.includes(value))return definitions[value];
  const custom=customLabels().find(l=>l.name===value);
@@ -21,7 +26,7 @@ function labelManager(forMessage='',index=-1){
  const list=customLabels(),item=list[index],inUse=item&&labelUse(item.name);
  const controls=list.map((l,i)=>{
    const count=labelUse(l.name);
-   return `<div class="labelRow"><div><span class="badge userLabel">${h(l.name)}</span>
+   return `<div class="labelRow"><div>${labelPill(l.name)}
    <small>${count?count+' linked · ':''}${l.semantic?'Meaning AI · '+h(l.description):l.phrases.length?h(l.phrases.join(', ')):'Manual selection'}</small></div>
    <button data-modify="${i}" aria-label="Edit ${h(l.name)}">${icon('pencil')}</button>
    <button data-drop="${i}" aria-label="Remove ${h(l.name)}">${icon('x')}</button></div>`;
@@ -70,6 +75,7 @@ function saveLabelForm(form){
  if(old&&old.name!==next.name&&labelUse(old.name))throw Error('This name is linked to a message. Choose a different label on that message first.');
  if(editing)saveDraft();
  if(old){
+   if(activeLabel===old.name)activeLabel=next.name;
    list[index]=next;
    for(const draft of drafts.values())if(draft.label===old.name)draft.label=next.name;
  }else list.push(next);
@@ -135,6 +141,7 @@ function removeLabel(index){
  if(labelUse(label.name))throw Error('This label is linked to mail. Finish matching reviews and change messages using it to another label before removing it.');
  if(!confirm('Remove “'+label.name+'” and its phrases from this demo?'))return;
  list.splice(index,1);
+ if(activeLabel===label.name)activeLabel='';
  for(const draft of drafts.values())if(draft.label===label.name)draft.label='';
  eventLog('Removed','Custom labels',label.name);
  save();render();labelManager();

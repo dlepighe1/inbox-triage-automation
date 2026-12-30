@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     page.select_option('#category','Updates')
     click('#decision .primary')
     assert page.locator('.saved').inner_text().startswith('Updates')
-    assert '99.9%' not in page.locator('[data-id="sample-5"].row').inner_text()
+    assert '99.9%' not in page.locator('.row:has([data-id="sample-5"])').inner_text()
     click('[data-page="activity"]')
     assert 'Important → Updates' in page.locator('.log').inner_text()
     click('#reset')
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
     page.focus('[data-filter="review"]')
     page.keyboard.press('Enter')
     assert page.evaluate("document.activeElement.dataset.filter")== 'review'
-    page.focus('.row[data-id="sample-1"]')
+    page.focus('.openMail[data-id="sample-1"]')
     page.keyboard.press('Enter')
     assert page.evaluate('document.activeElement.id')=='category'
     click('[data-filter="all"]')

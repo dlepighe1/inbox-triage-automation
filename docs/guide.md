@@ -9,6 +9,8 @@ Relay begins with five categories. In the guest demo you can also create your ow
 3. Open **Activity**. Look for the earlier suggestion, your decision and your note. You can still use **Edit label** from the inbox. Corrections record your judgment without retraining the model.
 4. Return to **Inbox**. Choose **Run simulation** and try **Delivery failure**. After three attempts, open the alert and choose **Restore delivery**. Look for one new message. Try **Duplicate delivery** to see an existing ID skipped.
 
+**Find mail by label.** Click a label on a message to see every email with that label, including your own custom labels. Only saved labels count. Choose **All mail** or click the **×** to clear the filter.
+
 ## Choose a mailbox
 
 **Guest demo** runs on your device. The Sim account is already open. It imitates an inbox with incoming messages, labels and failures. The public site runs the same local classifier as the workflow. It does not connect to n8n or Google.
