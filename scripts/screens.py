@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     snap('safety')
     click('[data-id="sample-2"]')
     page.select_option('#category','Requests')
-    click('summary')
+    click('#decision summary')
     page.fill('#note','Direct question without a deadline.')
     click('#mode')
     click('#configure .primary')

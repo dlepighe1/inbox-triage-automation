@@ -1,0 +1,27 @@
+{
+  "source": "Native n8n execution with synthetic email and mocked OpenRouter transport",
+  "workflow": "RelayAgentDemo",
+  "rounds": 2,
+  "trace": [
+    "extractDeadline",
+    "requestHumanReview"
+  ],
+  "evidence": {
+    "extractDeadline": {
+      "time": null,
+      "requested": false,
+      "explicit": false,
+      "possible": false
+    },
+    "requestHumanReview": {
+      "reviewRequired": true
+    }
+  },
+  "prediction": {
+    "category": "Requests",
+    "confidence": 0.97,
+    "reason": "A response is requested."
+  },
+  "flag": "Agent requested review",
+  "status": "review"
+}

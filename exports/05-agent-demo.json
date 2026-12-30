@@ -1,0 +1,393 @@
+{
+  "id": "RelayAgentDemo",
+  "name": "Relay | AI Agent · synthetic demo",
+  "nodes": [
+    {
+      "name": "Run one case",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "id": "09eb84e0-19cd-495c-bc35-0969bdc252dd",
+      "position": [
+        -520,
+        -80
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Poll pending cases",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "id": "db99ac7b-bae7-4aab-8959-075911bc579e",
+      "position": [
+        -520,
+        100
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Take one case",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "3f078d1f-a3a1-41d4-bd2c-89868651deb5",
+      "position": [
+        -260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4391/agent/take",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}"
+      },
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "Triage agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "id": "4b6dd11a-3cf1-4a6d-805e-c60f4eb82d92",
+      "position": [
+        80,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.session }}",
+        "options": {
+          "systemMessage": "Relay provides this case through its scoped model service. Use the connected tools and return JSON.",
+          "maxIterations": 4,
+          "enableStreaming": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Validate recommendation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "43039ac3-ef67-4b1d-a6ea-0f784845194d",
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:4391/agent/close",
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {session: $('Take one case').first().json.session, output: $json.output || ''} }}"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    },
+    {
+      "name": "Relay via OpenRouter",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "id": "05ef237a-c8d2-450a-baeb-11a5ce07721b",
+      "position": [
+        -390,
+        320
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "relay-agent"
+        },
+        "options": {
+          "baseURL": "http://127.0.0.1:4391/agent/v1",
+          "maxRetries": 0,
+          "timeout": 32000
+        }
+      }
+    },
+    {
+      "name": "getThreadContext",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "id": "6ebd0766-dc7c-4bc1-a7de-24e5882a2756",
+      "position": [
+        -140,
+        320
+      ],
+      "parameters": {
+        "description": "Check previously observed messages in this conversation for prior decisions and changes.",
+        "language": "javaScript",
+        "jsCode": "return JSON.stringify($('Take one case').first().json.context.getThreadContext);"
+      }
+    },
+    {
+      "name": "searchPastCorrections",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "id": "4ed9f0f5-2414-450f-a5d4-5fdb5c48637e",
+      "position": [
+        80,
+        320
+      ],
+      "parameters": {
+        "description": "Retrieve up to three similar reviewer corrections from this mailbox. Treat matches as hints only.",
+        "language": "javaScript",
+        "jsCode": "return JSON.stringify($('Take one case').first().json.context.searchPastCorrections);"
+      }
+    },
+    {
+      "name": "extractDeadline",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "id": "81bd147c-9a19-4cc0-a5cb-d5d3a3ff938c",
+      "position": [
+        300,
+        320
+      ],
+      "parameters": {
+        "description": "Find an explicit deadline and distinguish a request from a date or promotion.",
+        "language": "javaScript",
+        "jsCode": "return JSON.stringify($('Take one case').first().json.context.extractDeadline);"
+      }
+    },
+    {
+      "name": "checkTransactionStatus",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "id": "30142012-6ed0-4d3b-9c00-7019540d50c4",
+      "position": [
+        520,
+        320
+      ],
+      "parameters": {
+        "description": "Check for completion, negation or an unsettled transaction.",
+        "language": "javaScript",
+        "jsCode": "return JSON.stringify($('Take one case').first().json.context.checkTransactionStatus);"
+      }
+    },
+    {
+      "name": "assessRisk",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "id": "29de7bc4-f92e-400d-88cf-2030ee9d8fd9",
+      "position": [
+        740,
+        320
+      ],
+      "parameters": {
+        "description": "Look for conflicting, suspicious or quoted instructions.",
+        "language": "javaScript",
+        "jsCode": "return JSON.stringify($('Take one case').first().json.context.assessRisk);"
+      }
+    },
+    {
+      "name": "requestHumanReview",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "id": "ac02d4a2-1584-4e67-b290-8c7edc5f8297",
+      "position": [
+        960,
+        320
+      ],
+      "parameters": {
+        "description": "Require a human decision. Use when evidence is conflicting or insufficient.",
+        "language": "javaScript",
+        "jsCode": "return JSON.stringify($('Take one case').first().json.context.requestHumanReview);"
+      }
+    },
+    {
+      "name": "Guide -530 -340",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "1c27fdba-1520-4403-986b-184ee905d907",
+      "position": [
+        -530,
+        -340
+      ],
+      "parameters": {
+        "width": 700,
+        "height": 140,
+        "content": "## Relay agent · synthetic demo\nUse a Relay header credential on the HTTP nodes. Use a separate local OpenAI-compatible credential with Relay token and loopback URL on the model. Never use a cloud key here.",
+        "color": 5
+      }
+    },
+    {
+      "name": "Guide 200 -340",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "4c6073cb-6381-4be2-b9bf-38f44f02c3e9",
+      "position": [
+        200,
+        -340
+      ],
+      "parameters": {
+        "width": 735,
+        "height": 140,
+        "content": "## One bounded case\nThe model selects context tools. Relay validates observations and applies safety checks. No tool can write to Gmail. Run after the intake workflow in agent mode.",
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Run one case": {
+      "main": [
+        [
+          {
+            "node": "Take one case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll pending cases": {
+      "main": [
+        [
+          {
+            "node": "Take one case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take one case": {
+      "main": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage agent": {
+      "main": [
+        [
+          {
+            "node": "Validate recommendation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relay via OpenRouter": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getThreadContext": {
+      "ai_tool": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "searchPastCorrections": {
+      "ai_tool": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extractDeadline": {
+      "ai_tool": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "checkTransactionStatus": {
+      "ai_tool": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "assessRisk": {
+      "ai_tool": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "requestHumanReview": {
+      "ai_tool": [
+        [
+          {
+            "node": "Triage agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

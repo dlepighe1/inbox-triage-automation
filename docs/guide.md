@@ -90,7 +90,7 @@ Read the workflow boxes from left to right. A **trigger** starts a run. Each arr
 
 **The shared record** connects three activities that can happen at different times. Intake saves a message ID and checks the rules. The reviewer can decide later. In live mode, a separate clock picks up approved decisions. A slow review never holds up the next arrival.
 
-**The four files are separate routes.** Use 01 for made-up messages or 04 for a private rehearsal. Use 02 with 03 for live testing. Running one does not launch the other three. The guest site lets you see these decisions without installing anything.
+**Choose from six workflows.** Use 01 for made-up messages or 04 for a private rehearsal. Use 02 with 03 for live testing. Agent mode also uses worker 05 for the demo or 06 for the disposable mailbox. The guest site lets you see these decisions without installing anything.
 
 Follow one message through the live route below. Every approval goes to the same delivery queue. A failed automatic run also starts the alert workflow.
 
@@ -102,7 +102,7 @@ You need a local Relay demo running on port 4391 and the 01-demo file open in n8
 
 1. **Start demo → 9 samples + 1 replay.** Press Execute Workflow. Relay returns nine fictional IDs and repeats the first one.
 2. **Claim once → First delivery?** Relay saves the ID before scoring. A known ID follows Skip duplicate and records a skip. A new ID continues with the selected rules.
-3. **Score locally.** The local model reads the subject and excerpt and returns the three fields above. Manual mode passes only the ID. When an optional external model is enabled privately, Relay requests its prediction during intake and skips a second score.
+3. **Score locally.** The local model reads the subject and excerpt and returns the three fields above. Manual mode passes only the ID. The single-call OpenRouter engine scores during intake. Agent mode can queue a case for a separate worker. Neither branch repeats local scoring here.
 4. **Validate and record → Needs review?** Relay checks the answer, the threshold and safety signals. Uncertain decisions finish at Review queue. With optional label definitions, Relay also compares meanings here. A passing choice finishes at Demo label recorded. These last boxes mark outcomes already saved in Relay.
 5. **Check the local inbox.** A fresh run with the defaults yields five labeled messages, four needing review and one skipped delivery. A second run skips all ten deliveries. Existing corrections survive.
 
@@ -110,7 +110,7 @@ You need a local Relay demo running on port 4391 and the 01-demo file open in n8
 
 Use a dedicated test account, five custom Gmail labels, a private connection to Relay on port 4392 and workflow 03 linked for errors. Use the same Gmail account in every Gmail box. Start in Assisted mode.
 
-1. **New inbox mail → Limit untrusted data.** Every minute the trigger looks for new inbox messages, read or unread. It passes the message ID, up to 250 characters of subject and up to 1,600 characters of the available preview text. An excerpt can omit the real deadline.
+1. **New inbox mail → Limit untrusted data.** Every minute the trigger looks for new inbox messages, read or unread. It passes the message and thread IDs, up to 250 characters of subject and up to 1,600 characters of the available preview text. An excerpt can omit the real deadline.
 2. **Claim once → First delivery?** A saved ID stops at Skip duplicate. A new message takes the same scoring and checking path as 01. Relay retains the decision and ID. Open the original in the correct Gmail account to read the full message.
 3. **Needs review?** A hold waits for your choice. A passing decision ends at Label queued. A human decision joins this same queue. In this mode, Queue label means delivery is still pending.
 4. **Every minute → Lease one label.** A separate clock reserves one waiting decision for up to five minutes. If none is ready, there is nothing to apply. This clock can run while more mail arrives.
@@ -133,6 +133,15 @@ You need your own n8n, a Gmail test credential, a private Relay connection and t
 2. **Keep short excerpts → Reserve preview ID.** Relay keeps the ID, subject and short excerpt in memory. The displayed sender is Gmail preview.
 3. **New preview message?** A known ID ends at Skip repeated ID. A new arrival continues to Score or bypass. Use Automatic, Assisted or Manual. The preview runs locally and can use exported label definitions. It has no OpenRouter connection.
 4. **Record simulated label.** Review the choice, save a correction and inspect Activity. A label appears only in the preview. Run again to see skips. Stopping the service clears its records. Close the n8n editor after testing because it can display the original inputs.
+
+## 05 and 06 · AI Agent
+
+Use **05** after sample intake or **06** after disposable Gmail intake. Each worker picks one pending case and runs a native n8n AI Agent. The remote agent requires separate private setup and authorization. No agent requests are made by the guest inbox or Gmail preview.
+
+1. Relay checks for suspicious instructions, requests for secrets, disputed transactions, cancellation language and forwarded context. A warning can block even a high score.
+2. For uncertain messages the agent can check timing, risk, payment status, earlier thread decisions and similar corrections. It can also require a human decision. It cannot send mail or choose Gmail label IDs.
+3. Expand **Decision inspector** to see checks and completed tool calls. **Insights** shows the review queue, manual corrections and measured response times. Agent mode also records provider attempts and reported costs when available.
+4. **Forget** removes a correction from future similarity searches. Queued cases and decision history remain intact.
 
 ## What alerts and tags mean
 

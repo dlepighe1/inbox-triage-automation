@@ -5,14 +5,16 @@ import {pathToFileURL} from 'node:url';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {Ledger} from './ledger.mjs';
 import {samples} from './policy.mjs';
-import {providerFromEnv} from './openrouter.mjs';
+import {providerFromEnv,newUsage,ProviderError} from './openrouter.mjs';
+import {createGateway,streamTurn} from './gateway.mjs';
 
 export function createService(db, token, provider=null) {
   const live=!!db.labels;
   const preview=!!db.preview;
   if(preview)provider=null;
+  const agent=provider?.complete&&token?.length>=32?createGateway(db,provider):null;
   if ((live||preview) && (!token || token.length<32)) throw Error('Set RELAY_TOKEN to a random secret of at least 32 characters');
-  return http.createServer(async (req,res)=>{
+  const server=http.createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
     const path=req.url;
     const reply=(code,obj)=>{
@@ -32,19 +34,34 @@ export function createService(db, token, provider=null) {
       }
       const ui=path.startsWith('/ui/');
       if(ui && req.headers['x-relay-ui']!=='1') return reply(403,{error:'Review in the local console'});
-      if(!ui && (live||preview) && req.headers['x-relay-key']!==token) return reply(403,{error:'Credential required'});
-      if(req.method==='GET' && path==='/ui/state') return reply(200,{...db.snapshot(),model:provider?.model||null});
+      if(path.startsWith('/agent/')){
+        if(!agent||(path.startsWith('/agent/v1/')?req.headers.authorization!=='Bearer '+token:req.headers['x-relay-key']!==token))
+          return reply(403,{error:'Agent disabled or credential missing'});
+        if(req.method==='GET'&&path==='/agent/v1/models')return reply(200,{object:'list',data:[{id:'relay-agent',object:'model'}]});
+      }else if(!ui && (live||preview) && req.headers['x-relay-key']!==token) return reply(403,{error:'Credential required'});
+      if(req.method==='GET' && path==='/ui/state') return reply(200,{...db.snapshot(),model:provider?.model||null,agent:!!agent});
       if(req.method==='GET' && path==='/demo/batch' && !live&&!preview) return reply(200,[...samples,samples[0]].map(({id})=>({id})));
       if(req.method!=='POST'|| !/^application\/json\b/i.test(req.headers['content-type']||'')) return reply(400,{error:'Expected POST with JSON'});
       let data='';
       req.setEncoding('utf8');
       for await (const part of req) {data+=part; if(data.length>16000) return reply(413,{error:'Body too long'});}
       const body=JSON.parse(data);
+      if(path==='/agent/take')return reply(200,agent.take());
+      if(path==='/agent/close')return reply(200,agent.close(body));
+      if(path==='/agent/v1/chat/completions'){
+        const result=await agent.chat(body);
+        return body.stream?streamTurn(res,result):reply(200,result);
+      }
+      if(path==='/ui/forget')return reply(200,db.forget(body.id));
       if(path==='/ui/settings'){
+        if(body.engine==='agent'&&(!agent||body.consent!==true))return reply(400,{error:'Agent not enabled'});
         if(body.engine==='openrouter'&&(!provider||body.consent!==true))return reply(400,{error:'Provider not enabled'});
         return reply(200,db.configure(body));
       }
-      if(path==='/ui/probe'&&provider&&body.consent===true)return reply(200,await provider.predict(samples[4]));
+      if(path==='/ui/probe'&&provider&&body.consent===true){
+        try{return reply(200,await provider.predict(samples[4]));}
+        catch(e){return reply(502,{error:e instanceof ProviderError?e.message:'The model answered, but not in the required format. Choose another model.'});}
+      }
       if(path==='/ui/edit')return reply(200,db.edit(body));
       if(path==='/ui/review') return reply(200,db.review(body));
       if(path==='/ui/resume') return reply(200,db.resume(body.id));
@@ -57,15 +74,24 @@ export function createService(db, token, provider=null) {
       const prefix=preview?'/preview':live?'/gmail':'/demo';
       if(path===prefix+'/claim'){
         const claim=db.claim(body,provider?.model);
+        if(claim.engine==='agent'){
+          try{
+            if(!agent)throw Error('Agent unavailable');
+            db.prepareAgent(claim);
+          }catch{db.commit({id:claim.id,prediction:null},false,{source:'n8n Agent',hold:'Agent unavailable',failure:true});}
+          return reply(200,{id:claim.id,accepted:true,engine:'agent'});
+        }
         if(claim.engine==='openrouter'){
-          let prediction=null;
-          try{prediction=await provider.predict(claim);}catch{/* Never expose provider response bodies or request headers. */}
-          db.commit({id:claim.id,prediction},true);
+          const usage=newUsage();
+          let prediction=null,reason;
+          try{prediction=await provider.predict(claim,usage);}
+          catch(e){usage.incomplete=true;if(e instanceof ProviderError)reason=e.message;}
+          db.commit({id:claim.id,prediction},true,{usage,reason});
           return reply(200,{id:claim.id,accepted:true,engine:'openrouter'});
         }
         return reply(200,claim);
       }
-      if(path===prefix+'/commit') return reply(200,db.commit(body));
+      if(path===prefix+'/commit') return reply(200,db.commit({id:body.id,prediction:body.prediction}));
       if(live && path==='/gmail/take') return reply(200,db.take());
       if(live && path==='/gmail/ack') return reply(200,db.ack(body));
       reply(404,{error:'Route disabled'});
@@ -73,6 +99,11 @@ export function createService(db, token, provider=null) {
       reply(409,{error:'Request rejected. Refresh and check the current state.'});
     }
   });
+  if(agent){
+    const timer=setInterval(agent.sweep,15000).unref();
+    server.once('close',()=>clearInterval(timer));
+  }
+  return server;
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   const env=process.env;

@@ -1,5 +1,7 @@
 # Optional OpenRouter setup
 
+This page describes the single-call classifier. See [agent setup](agent.md) for the native n8n tool loop, its separate local token and the data sent in agent mode. Both paths start disabled without configuration. Setup alone requires no paid test.
+
 Local ML is the default. Manual mode bypasses inference. The offline demo has no model API connection. In the n8n workflow, the loopback service runs optional external inference when a new ID is claimed. The Code node scores only local-mode mail. A completed external result bypasses the local model.
 
 ## Enable only for authorized content
@@ -13,8 +15,11 @@ $env:RELAY_ALLOW_EXTERNAL = 'yes'
 $env:RELAY_OPENROUTER_MODEL = Read-Host 'OpenRouter model ID'
 $secret = Read-Host 'OpenRouter API key' -AsSecureString
 $env:OPENROUTER_API_KEY = [System.Net.NetworkCredential]::new('', $secret).Password
+$env:RELAY_REASONING = 'low'   # only for models that always reason, such as GLM 5.3
 node src/server.mjs
 ```
+
+Reasoning counts against the reply limit. Relay allows 4,000 tokens and 27 seconds per request, including one retry, because the n8n step waits 30 seconds. If a test fails, the console says whether the cause was the key, credit, rate limit, privacy routing, reply length or time.
 
 1. Open [the sample console](http://127.0.0.1:4391) or [the Gmail console](http://127.0.0.1:4392). Choose **Settings → Rules** and **Assisted** for the first trial.
 2. Select **OpenRouter**. Review the consent text. If authorized, check it and choose **Test with one synthetic message**. A successful response reports the returned category and score. The test call is separate from mail intake.

@@ -1,5 +1,7 @@
 # Gmail test mailbox setup
 
+For the optional agent, see [the worker and seven-day pilot](agent.md#disposable-gmail-pilot). The Windows setup helper prompts for a Relay token, label IDs and an optional provider key. A local-only Gmail test needs no provider key.
+
 These instructions cover the **optional, unverified Gmail integration**. The offline file and n8n synthetic demo need no Gmail access. No workflow in this package is active by default.
 
 ## Before enabling anything

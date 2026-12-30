@@ -37,7 +37,7 @@ export function createRanker(encode){
 
 export function semanticDecision(mail,base,labels,settings,flags,getRanker){
  const fallback=applyLabelRules(mail,base,labels,settings.mode,flags);
- if(settings.mode==='manual'||flags.unsafe||flags.empty||!base.prediction||
+ if(settings.mode==='manual'||flags.unsafe||flags.risk||flags.empty||!base.prediction||
    !labels.some(l=>l.semantic&&l.description))return fallback;
  // Do not displace priority decisions or release a possible deadline from review.
  if(base.prediction.category==='Important'||flags.possibleDeadline||base.flag==='Check requested action')return fallback;

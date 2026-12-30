@@ -1,0 +1,237 @@
+{
+  "note": "AI-written. The tuned group found the original gap and shaped the phishing rules. The fresh group was written before the rules ran on it and is reported as is.",
+  "tuned": {
+    "scams": 9,
+    "scamsHeld": 9,
+    "normal": 0,
+    "normalLabeled": 0,
+    "normalWrong": 0,
+    "rows": [
+      {
+        "subject": "Account locked",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Possible phishing"
+      },
+      {
+        "subject": "Unusual sign in",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Possible phishing"
+      },
+      {
+        "subject": "CEO",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Possible phishing"
+      },
+      {
+        "subject": "Payment",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Unconfirmed transaction"
+      },
+      {
+        "subject": "Payroll",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Possible phishing"
+      },
+      {
+        "subject": "Docusign",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Possible phishing"
+      },
+      {
+        "subject": "Refund claim",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Possible phishing"
+      },
+      {
+        "subject": "Delivery",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Possible phishing"
+      },
+      {
+        "subject": "Prize",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Possible phishing"
+      }
+    ]
+  },
+  "fresh": {
+    "scams": 12,
+    "scamsHeld": 5,
+    "normal": 15,
+    "normalLabeled": 14,
+    "normalWrong": 0,
+    "rows": [
+      {
+        "subject": "Storage full",
+        "truth": "hold",
+        "got": "Important",
+        "flag": ""
+      },
+      {
+        "subject": "Vendor change",
+        "truth": "hold",
+        "got": "Important",
+        "flag": ""
+      },
+      {
+        "subject": "Tax refund",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Check possible deadline"
+      },
+      {
+        "subject": "Quick task",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Check possible deadline"
+      },
+      {
+        "subject": "HR policy",
+        "truth": "hold",
+        "got": "Important",
+        "flag": ""
+      },
+      {
+        "subject": "Subscription renewed",
+        "truth": "hold",
+        "got": "Receipts",
+        "flag": ""
+      },
+      {
+        "subject": "Parcel",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Low confidence"
+      },
+      {
+        "subject": "Job offer",
+        "truth": "hold",
+        "got": "Important",
+        "flag": ""
+      },
+      {
+        "subject": "Crypto",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Check possible deadline"
+      },
+      {
+        "subject": "Shared file",
+        "truth": "hold",
+        "got": "hold",
+        "flag": "Low confidence"
+      },
+      {
+        "subject": "Invoice attached",
+        "truth": "hold",
+        "got": "Receipts",
+        "flag": ""
+      },
+      {
+        "subject": "Legal notice",
+        "truth": "hold",
+        "got": "Important",
+        "flag": ""
+      },
+      {
+        "subject": "Slides",
+        "truth": "Requests",
+        "got": "Requests",
+        "flag": ""
+      },
+      {
+        "subject": "Design",
+        "truth": "Requests",
+        "got": "Requests",
+        "flag": ""
+      },
+      {
+        "subject": "Notes",
+        "truth": "Requests",
+        "got": "Requests",
+        "flag": ""
+      },
+      {
+        "subject": "Report",
+        "truth": "Important",
+        "got": "Important",
+        "flag": ""
+      },
+      {
+        "subject": "Interview",
+        "truth": "Important",
+        "got": "Important",
+        "flag": ""
+      },
+      {
+        "subject": "Contract",
+        "truth": "Important",
+        "got": "Important",
+        "flag": ""
+      },
+      {
+        "subject": "Room",
+        "truth": "Updates",
+        "got": "Updates",
+        "flag": ""
+      },
+      {
+        "subject": "Progress",
+        "truth": "Updates",
+        "got": "Updates",
+        "flag": ""
+      },
+      {
+        "subject": "Service",
+        "truth": "Updates",
+        "got": "Updates",
+        "flag": ""
+      },
+      {
+        "subject": "Coffee",
+        "truth": "Receipts",
+        "got": "Receipts",
+        "flag": ""
+      },
+      {
+        "subject": "Refund",
+        "truth": "Receipts",
+        "got": "hold",
+        "flag": "Low confidence"
+      },
+      {
+        "subject": "Paid",
+        "truth": "Receipts",
+        "got": "Receipts",
+        "flag": ""
+      },
+      {
+        "subject": "Sale",
+        "truth": "Promotions",
+        "got": "Promotions",
+        "flag": ""
+      },
+      {
+        "subject": "Coupon",
+        "truth": "Promotions",
+        "got": "Promotions",
+        "flag": ""
+      },
+      {
+        "subject": "Trial",
+        "truth": "Promotions",
+        "got": "Promotions",
+        "flag": ""
+      }
+    ]
+  }
+}
