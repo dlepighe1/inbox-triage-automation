@@ -11,7 +11,7 @@ function Read-RelayPrivateValue([string]$Prompt) {
     try { return [System.Net.NetworkCredential]::new('', $secure).Password }
     finally { $secure.Dispose() }
 }
-$fields = @('RELAY_MODE','RELAY_TOKEN','RELAY_MAILBOX','RELAY_LABELS','RELAY_CUSTOM_LABELS_FILE','RELAY_ALLOW_EXTERNAL','RELAY_OPENROUTER_MODEL','OPENROUTER_API_KEY')
+$fields = @('RELAY_MODE','RELAY_TOKEN','RELAY_MAILBOX','RELAY_LABELS','RELAY_CUSTOM_LABELS_FILE','RELAY_ALLOW_EXTERNAL','RELAY_OPENROUTER_MODEL','RELAY_REASONING','OPENROUTER_API_KEY')
 $original = @{}
 foreach ($key in $fields) {
     $original[$key] = [Environment]::GetEnvironmentVariable($key,'Process')
@@ -35,6 +35,7 @@ try {
     if ($OpenRouter) {
         Write-Warning 'Choosing a remote engine or testing a connection may incur charges. This switch enables the connection. Check saved mailbox rules before starting intake.'
         $env:RELAY_OPENROUTER_MODEL = Read-Host 'OpenRouter model ID (provider/model)'
+        $env:RELAY_REASONING = Read-Host 'Reasoning effort: low for models that always reason, such as GLM 5.3. Leave blank otherwise'
         $env:OPENROUTER_API_KEY = Read-RelayPrivateValue 'Dedicated OpenRouter key'
         $env:RELAY_ALLOW_EXTERNAL = 'yes'
     }

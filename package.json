@@ -15,6 +15,7 @@
     "export": "node scripts/export.mjs",
     "benchmark": "node scripts/benchmark.mjs",
     "challenge": "node scripts/challenge.mjs",
+    "stress": "node scripts/stress.mjs",
     "compare": "node scripts/compare.mjs",
     "pilot": "node scripts/pilot.mjs",
     "smoke:agent": "node scripts/agent-smoke.mjs",

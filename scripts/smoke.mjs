@@ -9,10 +9,13 @@ import {once} from 'node:events';
 import assert from 'node:assert/strict';
 import {Ledger} from '../src/ledger.mjs';
 import {createService} from '../src/server.mjs';
+// Run both halves, or one: node scripts/smoke.mjs demo | preview
+const only=process.argv[2];
+if(only&&!['demo','preview'].includes(only))throw Error('Choose demo or preview');
 const dir=mkdtempSync(join(tmpdir(),'relay-n8n-'));
 const cli=process.env.N8N_BIN || join(process.env.APPDATA||'','npm','node_modules','n8n','bin','n8n');
 const env={...process.env,N8N_USER_FOLDER:dir,N8N_DIAGNOSTICS_ENABLED:'false',N8N_VERSION_NOTIFICATIONS_ENABLED:'false',
-  N8N_TEMPLATES_ENABLED:'false',N8N_PERSONALIZATION_ENABLED:'false',N8N_RUNNERS_BROKER_PORT:'58979',N8N_PORT:'58978',
+  N8N_TEMPLATES_ENABLED:'false',N8N_PERSONALIZATION_ENABLED:'false',N8N_RUNNERS_BROKER_PORT:only==='preview'?'58977':'58979',N8N_PORT:only==='preview'?'58976':'58978',
   N8N_COMMUNITY_PACKAGES_ENABLED:'false',DB_TYPE:'sqlite',DB_SQLITE_DATABASE:join(dir,'test.sqlite'),N8N_LOG_LEVEL:'warn'};
 function run(...args) {
   return new Promise((ok,fail)=>{
@@ -28,6 +31,7 @@ function run(...args) {
     });
   });
 }
+if(only!=='preview'){
 const db=new Ledger(':memory:');
 const service=createService(db);
 // Inject one temporary error before the first batch. n8n must recover on its own.
@@ -55,10 +59,14 @@ try {
     assert.equal(jobs.find(j=>j.id==='sample-3').flag,'Possible prompt injection');
   }
   console.log('Verified recovery from one HTTP 503, then a full replay.');
+  // Keep the finished desk open for scripts/n8n_flow.py to record it.
+  await new Promise(r=>setTimeout(r,1000*(process.env.SMOKE_HOLD||0)));
 } finally {service.close(); db.db.close();}
+}
 
 // Exercise the preview's real graph with a fictional Gmail read and temporary transport credential.
 // The run uses a copy with a separate ID and never executes an actual Gmail node.
+if(only!=='demo'){
 const fixture=JSON.parse(readFileSync('exports/04-gmail-preview.json','utf8'));
 fixture.id='RelayPreviewTest';
 fixture.name='Relay preview test with fictional messages';
@@ -94,3 +102,4 @@ try {
   assert.equal(jobs.find(j=>j.id==='abcde0001').text,samples[1].text);
   console.log('Preview simulation passed with ten fictional messages, one semantic assignment and one replay. No Google connection.');
 } finally {previewService.close();preview.db.close();}
+}

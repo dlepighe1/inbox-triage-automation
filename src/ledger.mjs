@@ -151,9 +151,9 @@ export class Ledger {
         });
         if(d.modelError)this.event('Alert',id,'Meaning model unavailable. Review manually.');
       }
-      if(remote&&!d.prediction){d.flag='Provider failed';this.event('Alert',id,'OpenRouter failed. Review manually.');}
+      if(remote&&!d.prediction){d.flag='Provider failed';this.event('Alert',id,'OpenRouter failed. '+(meta.reason||'Review manually.'));}
       if(meta.hold){d={...d,status:'review',flag:meta.hold};}
-      if(meta.failure)this.event('Alert',id,'Agent failed. Review manually.');
+      if(meta.failure)this.event('Alert',id,'Agent failed. '+(meta.reason||'Review manually.'));
       const final=d.status==='ready'?d.prediction.category:null;
       const state=final && !this.labels?'labeled':d.status;
       const extra=JSON.stringify({meaning:d.meaning,suggestions:d.suggestions,trace:meta.trace,usage:meta.usage,evidence:meta.evidence});

@@ -95,7 +95,7 @@ export function describeAlert(t){
  if(d.startsWith('Meaning model unavailable'))return ['Local AI unavailable','Relay could not compare label meanings. Choose the label manually and reload the demo before trying again.','danger'];
  if(d==='Important message')return ['Important','A message was labeled Important. Check the requested action and deadline. If the label is wrong, edit it in the inbox.','important'];
  if(d.startsWith('Simulation failed'))return ['Simulated outage','Three simulated attempts failed before the message reached the inbox. Restore delivery to try the same message once. No real email is affected.','danger'];
- if(d.startsWith('OpenRouter'))return ['Model unavailable','An external prediction failed or could not be verified. Choose a category manually. Check the model connection before the next run.','danger'];
+ if(/^(?:OpenRouter|Agent) failed/.test(d))return ['Model unavailable',d.replace(/^(?:OpenRouter|Agent) failed\. (?:Review manually\.)?/,'').trim()+' No label was applied. Choose a category manually and check the model connection before the next run.','danger'];
  if(d.startsWith('Classification interrupted'))return ['Scoring stopped','The message was reserved but no decision arrived within five minutes. Open it and choose a label yourself.','hold'];
  if(d.startsWith('Label delivery paused'))return ['Delivery paused','Three delivery windows passed without confirmation. Check the Gmail label and credentials before retrying from Activity.','danger'];
  if(d.startsWith('Label not acknowledged'))return ['Waiting for Gmail','The label could not be verified. Relay will retry the same label. You do not need to classify the message again.','hold'];

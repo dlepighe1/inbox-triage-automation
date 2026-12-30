@@ -30,6 +30,10 @@ The revised policy held a schedule cancellation previously accepted as Updates, 
 
 The [targeted set](../test/challenges.mjs) contains 110 newly written synthetic examples in five equal groups. All require review. The [report](../output/challenges.json) and `npm run challenge` check both routing and reason. The earlier 22-email external investigation was unavailable. These are new cases and cannot substantiate a claim that the original seven errors were fixed.
 
+**Scam-style mail.** Nine invented scam messages exposed a gap: the earlier policy held only two. New rules for account lures, payroll changes, secrecy, prizes, release fees and links attached to a demand hold all nine. Twelve further scams, written before those rules ran on them, show no gain: 5 held before and 5 after. The rules stop known wording and do not generalize. The same run labeled 14 of 15 everyday messages correctly and held the other one. Run `npm run stress` or see the [report](../output/stress.json).
+
+A nearest-example detector using the bundled embeddings was also tried. A setting that held 10 of the 12 new scams also flagged 41 to 45 of the 100 ordinary reference emails, so it was not added. Wording alone is not enough. Sender history and authentication results are the next signals to add.
+
 [Agent smoke evidence](../output/agent-proof.json) comes from a real n8n AI Agent execution with a scripted model. No billable inference is required. Reproduce with `npm run smoke:agent`. The separate `npm run smoke` checks retries, replays and the preview path with a synthetic Gmail source.
 
 ## Human evidence still needed

@@ -66,4 +66,6 @@ try{
     rounds:calls.length,trace:job.trace,evidence:job.evidence,prediction:job.prediction,flag:job.flag,status:job.status};
   writeFileSync('output/agent-proof.json',JSON.stringify(proof,null,2)+'\n');
   console.log('Real n8n AI Agent and two Code Tools passed. Synthetic input and mocked provider transport.');
+  // Keep the finished desk open for scripts/n8n_flow.py to record it.
+  await new Promise(r=>setTimeout(r,1000*(process.env.SMOKE_HOLD||0)));
 }finally{service.close();db.db.close();}

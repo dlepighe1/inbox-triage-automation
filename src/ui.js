@@ -65,7 +65,7 @@ function batch(){
 }
 async function api(path,body){
  const r=await fetch('/ui/'+path,{method:body?'POST':'GET',headers:{'X-Relay-UI':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
- if(!r.ok)throw Error(path==='probe'?'Connection failed. Check the model, credits and provider policy.':'Action failed. Refresh and check the service.');
+ if(!r.ok)throw Error(path==='probe'?(await r.json().catch(()=>({}))).error||'Connection failed.':'Action failed. Refresh and check the service.');
  return r.json();
 }
 function filtered(){
@@ -151,6 +151,7 @@ function detail(j){
  <details><summary>${icon('pencil')}Add a review note</summary><input id="note" maxlength="140" aria-label="Review note" placeholder="Optional reason, without private details"></details>
  ${j.final?'<button type="button" id="cancelEdit">Cancel edit</button>':''}</form>`:
  `<div class="line saved">${j.status==='labeled'?labelPill(j.final,true):`<span class="badge">${icon('tag')}${h(j.final||'Processing')}</span>`}${editable?`<button id="edit">${icon('pencil')}Edit label</button>`:''}</div>
+ ${['Important','Receipts'].includes(j.final)?'<p class="senderNote">Relay checks the wording, not who sent it. Confirm the sender before you act.</p>':''}
  <p>${h(j.final?labelMeaning(j.final):'')}${!editable?' Check Activity for the delivery status.':''}</p>`}</div>`;
 }
 function modal(title,html){

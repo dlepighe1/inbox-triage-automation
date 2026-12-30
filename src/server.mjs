@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {Ledger} from './ledger.mjs';
 import {samples} from './policy.mjs';
-import {providerFromEnv,newUsage} from './openrouter.mjs';
+import {providerFromEnv,newUsage,ProviderError} from './openrouter.mjs';
 import {createGateway,streamTurn} from './gateway.mjs';
 
 export function createService(db, token, provider=null) {
@@ -58,7 +58,10 @@ export function createService(db, token, provider=null) {
         if(body.engine==='openrouter'&&(!provider||body.consent!==true))return reply(400,{error:'Provider not enabled'});
         return reply(200,db.configure(body));
       }
-      if(path==='/ui/probe'&&provider&&body.consent===true)return reply(200,await provider.predict(samples[4]));
+      if(path==='/ui/probe'&&provider&&body.consent===true){
+        try{return reply(200,await provider.predict(samples[4]));}
+        catch(e){return reply(502,{error:e instanceof ProviderError?e.message:'The model answered, but not in the required format. Choose another model.'});}
+      }
       if(path==='/ui/edit')return reply(200,db.edit(body));
       if(path==='/ui/review') return reply(200,db.review(body));
       if(path==='/ui/resume') return reply(200,db.resume(body.id));
@@ -80,9 +83,10 @@ export function createService(db, token, provider=null) {
         }
         if(claim.engine==='openrouter'){
           const usage=newUsage();
-          let prediction=null;
-          try{prediction=await provider.predict(claim,usage);}catch{usage.incomplete=true;}
-          db.commit({id:claim.id,prediction},true,{usage});
+          let prediction=null,reason;
+          try{prediction=await provider.predict(claim,usage);}
+          catch(e){usage.incomplete=true;if(e instanceof ProviderError)reason=e.message;}
+          db.commit({id:claim.id,prediction},true,{usage,reason});
           return reply(200,{id:claim.id,accepted:true,engine:'openrouter'});
         }
         return reply(200,claim);

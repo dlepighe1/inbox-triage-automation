@@ -1,14 +1,15 @@
 import {AgentRun} from './agent.mjs';
+import {ProviderError} from './openrouter.mjs';
 
 export function createGateway(db,provider){
   const active=new Map();
-  function finish(run,ok){
+  function finish(run,ok,reason){
     active.delete(run.session);
     const trace=run.trace;
     const evidence=Object.fromEntries(trace.map(name=>[name,run.context[name]]));
     return db.commit({id:run.id,prediction:ok?run.answer:null},false,{
       source:'n8n Agent · '+provider.model,trace,evidence,usage:run.usage,
-      hold:ok?run.hold:'Agent unavailable',failure:!ok
+      hold:ok?run.hold:'Agent unavailable',failure:!ok,reason
     });
   }
   function sweep(){
@@ -42,8 +43,8 @@ export function createGateway(db,provider){
         const message=await run.step(observations);
         return {id:'relay-'+run.turns,object:'chat.completion',created:Math.floor(Date.now()/1000),
           model:'relay-agent',choices:[{index:0,message,finish_reason:message.tool_calls?'tool_calls':'stop'}]};
-      }catch{
-        if(active.has(handle))finish(run,false);
+      }catch(e){
+        if(active.has(handle))finish(run,false,e instanceof ProviderError?e.message:undefined);
         throw Error('Agent unavailable');
       }
     },
